@@ -3,7 +3,7 @@
 Fabrika içi forklift arka görüş + sabit güvenlik şeritleri ile yakın insan uyarısı; Arduino UNO Q merkezli kablolu e-stop paneli.
 
 **Takım:** ASIS-Team-UnoQ  
-**Kapsam:** Eğitim / prototip. SIL/PL sertifikalı endüstriyel e-stop yerine geçmez.
+**Kapsam:** Eğitim / prototip. SIL/PL sertifikalı endüstriyel e-stop yerine geçmez. Ayrıntı: [docs/scope.md](docs/scope.md).
 
 ## Kritik tasarım ilkesi
 
@@ -16,13 +16,13 @@ Wi‑Fi stop yolu değildir.
 
 ## Mimari
 
-| Ünite | Nerede | Görev |
-|-------|--------|--------|
-| ESP32-CAM | Forklift arkası | QVGA JPEG, yerel LED/buzzer, WARN komutu dinleme, heartbeat |
-| UNO Q Linux | Merkezi panel | Human detection, şerit overlay, log, web/telefon izleme |
-| UNO Q MCU + pano | Merkezi panel | OLED, 3× e-stop, kilit RESET, START, röle |
+| Ünite | Nerede | Görev | Owner |
+|-------|--------|--------|-------|
+| ESP32-CAM | Forklift arkası | QVGA JPEG, yerel LED/buzzer, WARN dinleme, heartbeat | **A** |
+| UNO Q Linux | Merkezi panel | Human detection, şerit, log, web | **B** |
+| UNO Q MCU + pano | Merkezi panel | OLED, 3× e-stop, kilit RESET, START, röle | **B** |
 
-**Ultrason (HC-SR04) bu v1’de yok.** Algılama: arka kamera + insan tespiti + sabit şeritler.
+**Ultrason (HC-SR04) bu v1’de yok.**
 
 ### Reaksiyon
 
@@ -33,15 +33,38 @@ Wi‑Fi stop yolu değildir.
 | Kırmızı | Yakın | Sürekli alarm | KRİTİK uyarı + log *(röleyi Wi‑Fi’ye bağlama)* |
 | E-stop | Acil | — | Röle OFF, `STOP · Zone X` |
 
-## Repo yapısı
-
-Tek repo; klasör sınırlarına uyun.
+## Repo yapısı ve sahiplik
 
 ```text
 safelink-q/
-├── docs/                 # Protokol, BOM, kablo, demo storyboard
+├── docs/                 # Ortak — PROTOCOL, BOM, kablo, demo
 ├── firmware/
-│   ├── esp-node/         # A — ESP32-CAM
-│   └── unoq-mcu/         # B — UNO Q MCU (durum makinesi, GPIO, OLED)
-├── linux/                # B — UNO Q Linux (AI, şerit, log, web)
+│   ├── esp-node/         # A ONLY — B yalnızca placeholder README
+│   └── unoq-mcu/         # B ONLY — durum makinesi, GPIO, OLED
+├── linux/                # B ONLY — AI, şerit, UDP, log, web
 └── README.md
+```
+
+- Karşı kişinin firmware klasörüne commit yok.
+- Protokol değişince **A ve B** onaylar: [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## Dokümanlar
+
+| Doc | İçerik |
+|-----|--------|
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | UDP 5005/5006, WARN_*, Bridge RPC, LINK LOST |
+| [docs/scope.md](docs/scope.md) | Kapsam / SIL-PL yok |
+| [docs/BOM-panel.md](docs/BOM-panel.md) | Panel sipariş listesi |
+| [docs/wiring-panel.md](docs/wiring-panel.md) | Pin map |
+| [docs/state-machine.md](docs/state-machine.md) | ARMED…STOP |
+| [docs/lanes.md](docs/lanes.md) | Sabit şerit % |
+| [docs/demo-45s.md](docs/demo-45s.md) | 45 sn demo |
+| [docs/integration-checklist.md](docs/integration-checklist.md) | A ile entegrasyon |
+
+## Demo başarı kriteri
+
+1. Panelden START → `NORMAL`.
+2. Gerçek veya sahte uyarı → OLED `UYARI` + node alarm.
+3. Herhangi mantar → röle OFF + `STOP · Zone X`.
+4. Kilit RESET → START ile dönüş.
+5. Kapsam beyanı dokümanda görünür.

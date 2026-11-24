@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SafeLink Q — Terminal</title>
+  <style>
+    :root {
+      --bg: #1a1f24;
+      --fg: #e8ecef;
+      --muted: #9aa3ab;
+      --accent: #c45c26;
+    }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, #1a1f24, #2a323a);
+      color: var(--fg);
+      min-height: 100vh;
+      padding: 1.25rem;
+    }
+    h1 { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .panel { flex: 1 1 280px; }
+    img.frame {
+      width: 100%;
+      max-width: 320px;
+      background: #000;
+      border: 1px solid #444;
+      min-height: 120px;
+    }
+    #status { font-family: ui-monospace, monospace; margin: 0.5rem 0 1rem; }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+    li { padding: 0.35rem 0; border-bottom: 1px solid #333; color: var(--muted); }
+    li strong { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <h1>SafeLink Q</h1>
+  <p class="sub">Panel terminal · uyarı telemetri (Wi‑Fi stop değildir)</p>
+  <div class="row">
+    <div class="panel">
+      <div id="status">…</div>
+      <img class="frame" id="frame" alt="latest frame" />
+    </div>
+    <div class="panel">
+      <h2 style="font-size:1rem;">Son olaylar</h2>
+      <ul id="events"></ul>
+    </div>
+  </div>
+  <script>
+    async function refresh() {
+      try {
+        const st = await fetch("/api/status").then(r => r.json());
+        document.getElementById("status").textContent =
+          `level=${st.level}  link_lost=${st.link_lost}  frame=${st.has_frame}`;
+        if (st.has_frame) {
+          document.getElementById("frame").src = "/api/frame.jpg?t=" + Date.now();
+        }
+        const ev = await fetch("/api/events").then(r => r.json());
+        const ul = document.getElementById("events");
+        ul.innerHTML = ev.slice().reverse().map(e =>
+          `<li><strong>${e.level}</strong> ${e.source} ${e.ts}${e.detail ? " — " + e.detail : ""}</li>`
+        ).join("");
+      } catch (e) { /* ignore */ }
+    }
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

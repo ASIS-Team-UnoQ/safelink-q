@@ -1,0 +1,50 @@
+# Secrets — never commit
+.env
+wifi_secrets.h
+**/wifi_secrets.h
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env.local
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local ML weights (download on device)
+linux/models/*.caffemodel
+linux/models/*.pb
+linux/models/*.onnx
+linux/models/*.bin
+!linux/models/.gitkeep
+
+# Runtime / logs
+linux/logs/
+*.log
+*.jsonl
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Build / Arduino
+build/
+*.o
+*.elf
+*.hex
+.pio/
+.arduino/
+
+# Captured frames (local debug)
+linux/debug_frames/
+*.jpg
+*.jpeg
+!docs/**/*.jpg
