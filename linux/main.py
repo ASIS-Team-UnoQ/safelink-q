@@ -99,7 +99,9 @@ def main() -> int:
         SHARED["link_lost"] = link_lost
         if link_lost != last_link_lost:
             bridge.set_link_lost(link_lost)
-            events.log("link", "CLEAR" if not link_lost else "LINK_LOST", detail="link_change")
+            tag = "LINK_LOST" if link_lost else "LINK_OK"
+            events.log("link", tag, detail="link_change")
+            log.info("link → %s", tag)
             last_link_lost = link_lost
 
         jpeg = rx.get_latest_jpeg()

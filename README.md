@@ -52,6 +52,7 @@ safelink-q/
 
 | Doc | İçerik |
 |-----|--------|
+| [docs/TODO-B.md](docs/TODO-B.md) | **B bel kemiği** — yapılacaklar checklist |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | UDP 5005/5006, WARN_*, Bridge RPC, LINK LOST |
 | [docs/scope.md](docs/scope.md) | Kapsam / SIL-PL yok |
 | [docs/BOM-panel.md](docs/BOM-panel.md) | Panel sipariş listesi |

@@ -1,7 +1,7 @@
 """Arduino Router Bridge RPC client (Linux → MCU).
 
 Talks MessagePack-RPC over Unix socket /var/run/arduino-router.sock.
-If the socket is missing (dev PC), methods become no-ops / return stubs.
+If the socket is missing (dev PC / Windows), methods become no-ops.
 """
 
 from __future__ import annotations
@@ -23,25 +23,42 @@ class BridgeClient:
         self.sock_path = sock_path
         self.enabled = enabled
         self._msgid = 0
+        # None = unknown, True = ok, False = unavailable (warn once)
         self._available: Optional[bool] = None
+        if not enabled:
+            self._available = False
 
     def _next_id(self) -> int:
         self._msgid = (self._msgid + 1) & 0x7FFFFFFF
         return self._msgid
 
+    def _mark_unavailable(self, reason: str) -> None:
+        if self._available is not False:
+            log.warning("Bridge unavailable (%s): %s", self.sock_path, reason)
+        self._available = False
+
     def _connect(self) -> Optional[socket.socket]:
-        if not self.enabled or msgpack is None:
+        if not self.enabled:
             return None
+        if msgpack is None:
+            self._mark_unavailable("msgpack not installed")
+            return None
+        if self._available is False:
+            return None
+
+        af_unix = getattr(socket, "AF_UNIX", None)
+        if af_unix is None:
+            self._mark_unavailable("socket.AF_UNIX not supported on this platform")
+            return None
+
         try:
-            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s = socket.socket(af_unix, socket.SOCK_STREAM)
             s.settimeout(0.5)
             s.connect(self.sock_path)
             self._available = True
             return s
-        except OSError as e:
-            if self._available is not False:
-                log.warning("Bridge unavailable (%s): %s", self.sock_path, e)
-            self._available = False
+        except (OSError, AttributeError) as e:
+            self._mark_unavailable(str(e))
             return None
 
     def call(self, method: str, params: list[Any] | None = None) -> Any:
@@ -54,12 +71,10 @@ class BridgeClient:
         try:
             payload = msgpack.packb([0, msgid, method, params], use_bin_type=True)
             sock.sendall(payload)
-            # Best-effort read; MCU notify paths may vary by Router version
             data = sock.recv(4096)
             if not data:
                 return None
             msg = msgpack.unpackb(data, raw=False)
-            # RESPONSE: [1, msgid, error, result]
             if isinstance(msg, list) and len(msg) >= 4 and msg[0] == 1:
                 err, result = msg[2], msg[3]
                 if err:
