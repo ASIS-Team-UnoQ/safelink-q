@@ -4,7 +4,7 @@
 **Kapsam dışı:** `firmware/esp-node/` (A), ultrason, SIL/PL, Project Hub cilası.  
 **İlke:** Wi‑Fi = uyarı · E-stop = kablolu röle.
 
-**Durum özeti:** Linux offline dry-run hazır (`sim_node` + `test_zones`). Sırada MCU flash (§2.2) ve A ile PROTOCOL freeze (§2.3).
+**Durum özeti:** §2.1 Linux dry-run + §2.2 MCU debounce/Serial/runbook hazır. Masaüstü: UNO Q’ya bir kez flash doğrula; sonra A ile PROTOCOL freeze (§2.3).
 
 ---
 
@@ -44,11 +44,12 @@
 
 ### 2.2 MCU (kart veya en azından derleme)
 
-- [ ] App Lab / IDE’de sketch açılır, kütüphaneler net (SSD1306, GFX)
-- [ ] UNO Q varsa: derle + flash (OLED/röle olmasa da boot) — notlar: [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md)
-- [ ] OLED fail → sketch çökmesin (mevcut davranışı doğrula)
-- [ ] (İsteğe bağlı) Serial debug satırları: state / zone / warn
-- [ ] (İsteğe bağlı) E-stop **debounce** 20–50 ms
+- [x] App Lab / IDE’de sketch açılır, kütüphaneler net (SSD1306, GFX) — [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md)
+- [x] Derleme/flash runbook hazır (OLED/röle olmasa da boot) — code+docs; donanımda bir kez doğrula
+- [ ] Desk: UNO Q’ya bir kez flash et; Serial/ARMED doğrula (`SAFELINK_SERIAL_DEBUG 1`)
+- [x] OLED fail → sketch çökmesin (early-return + debug satırı)
+- [x] Serial debug: `SAFELINK_SERIAL_DEBUG` (varsayılan 0); state/zone/warn/link/relay
+- [x] E-stop + START + KEY **debounce** 30 ms (`INPUT_DEBOUNCE_MS`)
 - [x] State senaryo checklist’i dokümante — [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md)
 
 ### 2.3 A ile (kod/protokol, donanım şart değil)
@@ -99,6 +100,6 @@
 
 ## Hızlı “şimdi ne?”
 
-1. UNO Q flash — parça olmasa da (§2.2)
+1. Desk: UNO Q flash + Serial/ARMED doğrula (§2.2 kalan madde)
 2. PROTOCOL freeze (A) (§2.3)
 3. Parça → smoke → entegrasyon → demo (§3–5)

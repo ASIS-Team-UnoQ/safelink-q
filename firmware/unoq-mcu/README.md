@@ -2,27 +2,60 @@
 
 UNO Q **MCU** (STM32) panel firmware: OLED, e-stop → relay, state machine, Bridge RPC providers.
 
-## Build / flash
+## Build / Flash (App Lab or IDE — Windows)
 
-1. Open this folder in Arduino IDE / App Lab (UNO Q board selected).
-2. Install libraries: **Adafruit SSD1306**, **Adafruit GFX**.
-3. On-device: **Arduino_RouterBridge** is present for Linux RPC (`set_warn_level`, `set_link_lost`, `get_state`, `get_stop_zone`).
-4. Wire per [docs/wiring-panel.md](../../docs/wiring-panel.md).
-5. Flash and run smoke: OLED hello → Zone1 press → relay OFF + `STOP · Zone 1`.
+1. Install **Arduino IDE** or **Arduino App Lab** with **Arduino UNO Q** board support.
+2. Library Manager: install **Adafruit SSD1306** and **Adafruit GFX** (`Wire` is built-in).
+3. Open the folder `firmware/unoq-mcu` (sketch `unoq-mcu.ino` + sibling `.h`/`.cpp` tabs).
+4. Select board **Arduino UNO Q** and the board’s COM port (USB debug — not Linux-side Router serial).
+5. Click **Upload**.
+6. Optional Serial debug: in `pins.h` set `#define SAFELINK_SERIAL_DEBUG 1`, re-flash, open **Serial Monitor @ 115200**.
+
+**Do not** open or print on `Serial1` — reserved for Arduino Router / Bridge.
+
+On-device Bridge: **Arduino_RouterBridge** is present for Linux RPC (`set_warn_level`, `set_link_lost`, `get_state`, `get_stop_zone`). Off-device builds stub Bridge via `__has_include`.
 
 ## No peripherals yet
 
-You can still **compile and flash** with nothing wired:
+You can **compile and flash** with nothing wired:
 
-- OLED `begin()` failure is non-fatal (sketch keeps looping).
-- Floating e-stop pins use `INPUT_PULLUP` (read as not pressed).
-- Relay pin toggles logically with state even if no module is attached.
+- OLED `begin()` failure is non-fatal (sketch keeps looping; with debug on: `[SLQ] OLED fail — continuing without display`).
+- E-stop / START / KEY use `INPUT_PULLUP` + **30 ms** debounce (`INPUT_DEBOUNCE_MS`).
+- Relay pin follows state even if no module is attached.
 - Bridge providers register when `Arduino_RouterBridge` is present.
+
+### Desk checklist (no panel parts)
+
+1. Power UNO Q over USB.
+2. Flash this sketch; enable `SAFELINK_SERIAL_DEBUG 1` if you want Monitor lines.
+3. No OLED → board must not hang; optional OLED fail line once.
+4. Expect boot → `ARMED` (`relay=0` on Serial).
+5. Optional: tap **D6 → GND** (START) → `NORMAL` (`relay=1`).
+6. Optional: tap **D2 → GND** (Zone1) → `STOP` `zone=1` (`relay=0`).
+7. Real mushrooms / OLED / relay module → [docs/TODO-B.md](../../docs/TODO-B.md) §3.
+
+## Serial debug
+
+| Macro | Default | Effect |
+|-------|---------|--------|
+| `SAFELINK_SERIAL_DEBUG` | `0` | Set `1` in `pins.h` for change-only status lines |
+| `INPUT_DEBOUNCE_MS` | `30` | Stable-time for Zone1–3, START, KEY |
+
+Example Monitor output:
+
+```text
+[SLQ] debug on
+[SLQ] OLED fail — continuing without display
+[SLQ] state=ARMED warn=CLEAR zone=0 link=0 relay=0
+[SLQ] state=NORMAL warn=CLEAR zone=0 link=0 relay=1
+[SLQ] state=STOP warn=CLEAR zone=1 link=0 relay=0
+```
 
 ## Smoke path (when parts arrive)
 
-- Minimum wires: OLED I2C + D2 (Zone1) + D7 (relay IN1).
+- Minimum wires: OLED I2C (D20/D21) + D2 (Zone1) + D7 (relay IN1).
 - START (D6) to leave `ARMED`; KEY (D5) to leave `STOP`.
+- Full pin map: [docs/wiring-panel.md](../../docs/wiring-panel.md).
 
 ## State scenario checklist
 
@@ -49,7 +82,9 @@ Full diagram: [docs/state-machine.md](../../docs/state-machine.md).
 
 | File | Role |
 |------|------|
-| `pins.h` | Pin map |
+| `pins.h` | Pin map, debounce/debug macros |
+| `inputs.*` | 30 ms debounced active-low inputs |
+| `debug_log.h` | Opt-in Serial status |
 | `state_machine.*` | ARMED…STOP |
 | `display_oled.*` | SSD1306 |
 | `outputs.*` | Relay, RGB, buzzer |

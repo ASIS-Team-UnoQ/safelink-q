@@ -28,3 +28,13 @@
 #define OLED_I2C_ADDR 0x3C
 #define OLED_WIDTH 128
 #define OLED_HEIGHT 64
+
+// Stable-time debounce for active-low inputs (e-stop, START, KEY).
+#ifndef INPUT_DEBOUNCE_MS
+#define INPUT_DEBOUNCE_MS 30
+#endif
+
+// Set to 1 for Serial Monitor status lines (115200). Never use Serial1 (Router).
+#ifndef SAFELINK_SERIAL_DEBUG
+#define SAFELINK_SERIAL_DEBUG 0
+#endif
