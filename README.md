@@ -54,13 +54,15 @@ safelink-q/
 |-----|--------|
 | [docs/TODO-B.md](docs/TODO-B.md) | **B bel kemiği** — yapılacaklar checklist |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | UDP 5005/5006, WARN_*, Bridge RPC, LINK LOST |
+| [docs/PROTOCOL-FREEZE.md](docs/PROTOCOL-FREEZE.md) | v1 freeze checklist + A’ya mesaj taslağı |
+| [docs/network-plan.md](docs/network-plan.md) | STA Wi‑Fi / IP placeholder planı |
 | [docs/scope.md](docs/scope.md) | Kapsam / SIL-PL yok |
 | [docs/BOM-panel.md](docs/BOM-panel.md) | Panel sipariş listesi |
 | [docs/wiring-panel.md](docs/wiring-panel.md) | Pin map |
 | [docs/state-machine.md](docs/state-machine.md) | ARMED…STOP |
 | [docs/lanes.md](docs/lanes.md) | Sabit şerit % |
 | [docs/demo-45s.md](docs/demo-45s.md) | 45 sn demo |
-| [docs/integration-checklist.md](docs/integration-checklist.md) | A ile entegrasyon |
+| [docs/integration-checklist.md](docs/integration-checklist.md) | A ile entegrasyon + fake WARN day |
 
 ## Demo başarı kriteri
 

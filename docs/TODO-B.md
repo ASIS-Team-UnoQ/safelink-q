@@ -1,10 +1,10 @@
 # TODO — Role B (UNO Q Panel)
 
 **Owner:** B · **Repo bel kemiği:** Bu dosya güncel tutulur; iş bitince `[x]`, yeni iş eklenir.  
-**Kapsam dışı:** `firmware/esp-node/` (A), ultrason, SIL/PL, Project Hub cilası.  
+**Kapsam dışı:** `firmware/esp-node/` (A) sketch’i, ultrason, SIL/PL, Project Hub cilası.  
 **İlke:** Wi‑Fi = uyarı · E-stop = kablolu röle.
 
-**Durum özeti:** §2.1 Linux dry-run + §2.2 MCU debounce/Serial/runbook hazır. Masaüstü: UNO Q’ya bir kez flash doğrula; sonra A ile PROTOCOL freeze (§2.3).
+**Durum özeti:** §2.1–2.2 kod/docs + §2.3 freeze paketleri hazır. İnsan: desk flash (istersen), A’ya mesaj yapıştır, ack + fake WARN oturumu.
 
 ---
 
@@ -54,9 +54,12 @@
 
 ### 2.3 A ile (kod/protokol, donanım şart değil)
 
-- [ ] PROTOCOL v1’i A’ya gönder → freeze
-- [ ] Ortak Wi‑Fi / IP planı (SSID, ESP statik IP)
-- [ ] Sahte WARN entegrasyon randevusu (A node hazır olunca)
+- [x] PROTOCOL v1 share pack hazır — [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) (mesaj taslağı dahil)
+- [x] Ortak Wi‑Fi / IP planı dokümante — [network-plan.md](network-plan.md)
+- [x] Sahte WARN entegrasyon ajandası hazır (~15 dk)
+- [ ] A’ya freeze mesajını yapıştır / gönder
+- [ ] A acknowledged PROTOCOL v1 freeze (`PROTOCOL-FREEZE` → `FROZEN`)
+- [ ] Fake WARN session completed with A
 
 ---
 
@@ -100,6 +103,7 @@
 
 ## Hızlı “şimdi ne?”
 
-1. Desk: UNO Q flash + Serial/ARMED doğrula (§2.2 kalan madde)
-2. PROTOCOL freeze (A) (§2.3)
-3. Parça → smoke → entegrasyon → demo (§3–5)
+1. (İsteğe bağlı) Desk: UNO Q flash + Serial/ARMED (§2.2)
+2. [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) içindeki mesajı A’ya yapıştır → ack
+3. A node hazır olunca fake WARN day (~15 dk)
+4. Parça → smoke → entegrasyon → demo (§3–5)

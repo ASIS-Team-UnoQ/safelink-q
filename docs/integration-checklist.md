@@ -2,19 +2,32 @@
 
 Demo fallback: AI yoksa sahte WARN + kablolu e-stop yeterli.
 
+Freeze pack: [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) · [network-plan.md](network-plan.md) · [PROTOCOL.md](PROTOCOL.md)
+
 ## 1. Protokol freeze
 
 - [ ] [PROTOCOL.md](PROTOCOL.md) v1 A ve B tarafından okundu
+- [ ] [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) status → `FROZEN` (A ack)
 - [ ] Portlar: Node→Terminal **5005**, Terminal→Node **5006**
-- [ ] WARN string’leri: `WARN_CLEAR|YELLOW|ORANGE|RED`
+- [ ] WARN string’leri: `WARN_CLEAR|YELLOW|ORANGE|RED` (alias yok)
 - [ ] Heartbeat ~300 ms; LINK LOST ≥500 ms (röle kesilmez)
+- [ ] [network-plan.md](network-plan.md) IP/STA planı + gizli SSID (repoda değil)
 
-## 2. Sahte WARN (AI gerekmez)
+## 2. Fake WARN day (~15 dk, AI gerekmez)
 
-- [ ] B panel: MCU flash, START → `NORMAL`
-- [ ] B Linux: `cd linux && python -m tools.send_fake_warn RED --ip <ESP_IP>`
-- [ ] A node: yerel LED/buzzer alarm
-- [ ] B OLED: Bridge ile `UYARI` / RED (Linux `main.py` veya manuel Bridge call)
+| Min | Kim | Aksiyon | Geçti |
+|-----|-----|---------|-------|
+| 0–3 | İkisi | Aynı Wi‑Fi; B `linux/.env` → `ESP_IP` | ESP erişilebilir |
+| 3–8 | A | Node ayakta; UDP **5006** dinliyor; LED/buzzer hazır | Hazır |
+| 8–12 | B | `cd linux && python -m tools.send_fake_warn RED --ip <ESP_IP>` | A’da alarm |
+| 12–15 | B | `python -m tools.send_fake_warn CLEAR --ip <ESP_IP>` | Alarm kapandı |
+
+Ek (panel hazırsa):
+
+- [ ] B MCU: START → `NORMAL`
+- [ ] B OLED/Bridge: `UYARI` / RED (isteğe bağlı bu oturumda)
+
+**Fail:** Farklı WARN string’leri → PROTOCOL’e dön; uydurma komut yok.
 
 ## 3. Gerçek kare + detection
 
