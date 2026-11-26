@@ -47,7 +47,11 @@ class MobileNetSsdDetector:
                 self.caffemodel,
             )
             return
-        self._net = cv2.dnn.readNetFromCaffe(str(self.prototxt), str(self.caffemodel))
+        # OpenCV 4.x: readNetFromCaffe. OpenCV 5+ dropped Caffe — pin opencv<5.
+        if hasattr(cv2.dnn, "readNetFromCaffe"):
+            self._net = cv2.dnn.readNetFromCaffe(str(self.prototxt), str(self.caffemodel))
+        else:
+            self._net = cv2.dnn.readNet(str(self.caffemodel), str(self.prototxt))
 
     def detect(self, frame_bgr: np.ndarray) -> List[Box]:
         if self._net is None:

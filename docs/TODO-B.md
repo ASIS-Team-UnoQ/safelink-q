@@ -4,7 +4,7 @@
 **Kapsam dışı:** `firmware/esp-node/` (A) sketch’i, ultrason, SIL/PL, Project Hub cilası.  
 **İlke:** Wi‑Fi = uyarı · E-stop = kablolu röle.
 
-**Durum özeti:** §2.1–2.2 kod/docs + §2.3 freeze paketleri hazır. İnsan: desk flash (istersen), A’ya mesaj yapıştır, ack + fake WARN oturumu.
+**Durum özeti:** §2.1–2.4 PC/offline hazır (stub + MobileNet download/test). İnsan: A’ya freeze mesajı; UNO Q flash; parçalar §3.
 
 ---
 
@@ -61,6 +61,14 @@
 - [ ] A acknowledged PROTOCOL v1 freeze (`PROTOCOL-FREEZE` → `FROZEN`)
 - [ ] Fake WARN session completed with A
 
+### 2.4 Offline AI (PC, UNO Q şart değil)
+
+- [x] `python -m tools.download_models` (prototxt + caffemodel + sample_person.jpg)
+- [x] Ağırlıklar / komutlar dokümante — [linux/models/README.md](../linux/models/README.md)
+- [x] `python -m tools.test_detector` — sample’da ≥1 person box
+- [x] `sim_node --jpeg-file` ile gerçek JPEG UDP replay
+- [x] `opencv-python-headless>=4.8,<5` (OpenCV 5 Caffe yok)
+
 ---
 
 ## 3. Sipariş / donanım gelince
@@ -80,7 +88,7 @@
 - [ ] `python main.py` + Bridge `set_warn_level` → OLED UYARI
 - [ ] `set_link_lost` → LINK LOST (röle düşmez)
 - [ ] Stub detector ile uçtan uca WARN
-- [ ] (Sonra) MobileNet-SSD weights + `DETECTOR=mobilenet_ssd`
+- [x] MobileNet-SSD weights + `DETECTOR=mobilenet_ssd` — **§2.4 PC’de hazır**; UNO Q Linux’ta tekrar doğrula
 
 ---
 
@@ -103,7 +111,7 @@
 
 ## Hızlı “şimdi ne?”
 
-1. (İsteğe bağlı) Desk: UNO Q flash + Serial/ARMED (§2.2)
-2. [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) içindeki mesajı A’ya yapıştır → ack
-3. A node hazır olunca fake WARN day (~15 dk)
+1. [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) mesajını A’ya yapıştır → ack
+2. UNO Q gelince: desk flash + Serial/ARMED (§2.2)
+3. UNO Q Linux’ta `download_models` + `DETECTOR=mobilenet_ssd` re-test
 4. Parça → smoke → entegrasyon → demo (§3–5)

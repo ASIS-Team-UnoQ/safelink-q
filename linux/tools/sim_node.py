@@ -75,9 +75,24 @@ def main() -> int:
         help="stop TX after N seconds (0=never); WARN listener keeps running",
     )
     p.add_argument("--no-listen-warn", action="store_true")
+    p.add_argument(
+        "--jpeg-file",
+        default=None,
+        help="Replay this JPEG file on UDP 5005 instead of synthetic frame "
+        "(for MobileNet dry-run; blank synthetic frames usually detect nobody)",
+    )
     args = p.parse_args()
 
-    jpeg = make_jpeg()
+    if args.jpeg_file:
+        path = Path(args.jpeg_file)
+        if not path.is_file():
+            raise SystemExit(f"jpeg file not found: {path}")
+        jpeg = path.read_bytes()
+        if len(jpeg) < 2 or jpeg[0] != 0xFF or jpeg[1] != 0xD8:
+            raise SystemExit(f"not a JPEG (missing FF D8): {path}")
+        print(f"[sim] using file {path} ({len(jpeg)} bytes)", flush=True)
+    else:
+        jpeg = make_jpeg()
     print(f"[sim] JPEG size={len(jpeg)} bytes → {args.target_host}:{args.target_port}", flush=True)
 
     stop = threading.Event()

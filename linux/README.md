@@ -84,7 +84,30 @@ python -m tools.sim_node
   --jpeg-every 0.5
   --stop-after 0
   --no-listen-warn
+  --jpeg-file models\sample_person.jpg
 ```
+
+## Offline AI (MobileNet-SSD on PC)
+
+No UNO Q / ESP required. Requires `opencv-python-headless>=4.8,<5` (Caffe DNN).
+
+```powershell
+cd linux
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m tools.download_models
+python -m tools.test_detector
+# expect: OK: N person box(es)
+
+# Optional E2E (edit .env):
+# DETECTOR=mobilenet_ssd
+# ESP_IP=127.0.0.1
+# BRIDGE_ENABLED=0
+python -m tools.sim_node --jpeg-file models\sample_person.jpg
+# other terminal: python main.py
+```
+
+Blank synthetic `sim_node` frames usually detect **nobody** — that is expected. Use `--jpeg-file` or stub for WARN demos. Details: [models/README.md](models/README.md).
 
 ## Run (on UNO Q with real ESP)
 
