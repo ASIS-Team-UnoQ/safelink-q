@@ -24,15 +24,20 @@ You can **compile and flash** with nothing wired:
 - Relay pin follows state even if no module is attached.
 - Bridge providers register when `Arduino_RouterBridge` is present.
 
-### Desk checklist (no panel parts)
+### Desk flash acceptance (no panel parts)
 
-1. Power UNO Q over USB.
-2. Flash this sketch; enable `SAFELINK_SERIAL_DEBUG 1` if you want Monitor lines.
-3. No OLED → board must not hang; optional OLED fail line once.
-4. Expect boot → `ARMED` (`relay=0` on Serial).
-5. Optional: tap **D6 → GND** (START) → `NORMAL` (`relay=1`).
-6. Optional: tap **D2 → GND** (Zone1) → `STOP` `zone=1` (`relay=0`).
-7. Real mushrooms / OLED / relay module → [docs/TODO-B.md](../../docs/TODO-B.md) §3.
+Power UNO Q over USB. Set `#define SAFELINK_SERIAL_DEBUG 1` in `pins.h`, then Upload. Open **Serial Monitor @ 115200** on the USB debug COM — **never** `Serial1` (Router / Bridge).
+
+| Check | Pass |
+|-------|------|
+| Upload sketch (board **Arduino UNO Q**, USB COM) | Upload succeeds |
+| Serial debug enabled | `[SLQ] debug on` |
+| No OLED wired | No hang; optional `[SLQ] OLED fail — continuing without display` once |
+| Boot | `state=ARMED` … `relay=0` |
+| Optional: **D6 → GND** (START) | `state=NORMAL` … `relay=1` |
+| Optional: **D2 → GND** (Zone1) | `state=STOP` … `zone=1` … `relay=0` |
+
+When Pass: tick [docs/TODO-B.md](../../docs/TODO-B.md) §2.2 desk flash item. Real mushrooms / OLED / relay → TODO-B **§3**.
 
 ## Serial debug
 

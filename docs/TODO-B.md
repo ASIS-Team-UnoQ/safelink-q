@@ -4,7 +4,7 @@
 **Kapsam dışı:** `firmware/esp-node/` (A) sketch’i, ultrason, SIL/PL, Project Hub cilası.  
 **İlke:** Wi‑Fi = uyarı · E-stop = kablolu röle.
 
-**Durum özeti:** §2.1–2.4 PC/offline hazır (stub + MobileNet download/test). İnsan: A’ya freeze mesajı; UNO Q flash; parçalar §3.
+**Durum özeti:** §2.1–2.4 PC/offline hazır. Sonraki: A’ya freeze mesajı yapıştır → `ACK v1` (after-ack: [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md)); UNO Q gelince desk flash Pass/Fail ([firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md)); sonra parçalar §3.
 
 ---
 
@@ -46,7 +46,7 @@
 
 - [x] App Lab / IDE’de sketch açılır, kütüphaneler net (SSD1306, GFX) — [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md)
 - [x] Derleme/flash runbook hazır (OLED/röle olmasa da boot) — code+docs; donanımda bir kez doğrula
-- [ ] Desk: UNO Q’ya bir kez flash et; Serial/ARMED doğrula (`SAFELINK_SERIAL_DEBUG 1`)
+- [ ] Desk: UNO Q’ya bir kez flash et; Serial/ARMED Pass/Fail — [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md) **Desk flash acceptance** (`SAFELINK_SERIAL_DEBUG 1`)
 - [x] OLED fail → sketch çökmesin (early-return + debug satırı)
 - [x] Serial debug: `SAFELINK_SERIAL_DEBUG` (varsayılan 0); state/zone/warn/link/relay
 - [x] E-stop + START + KEY **debounce** 30 ms (`INPUT_DEBOUNCE_MS`)
@@ -57,9 +57,9 @@
 - [x] PROTOCOL v1 share pack hazır — [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) (mesaj taslağı dahil)
 - [x] Ortak Wi‑Fi / IP planı dokümante — [network-plan.md](network-plan.md)
 - [x] Sahte WARN entegrasyon ajandası hazır (~15 dk)
-- [ ] A’ya freeze mesajını yapıştır / gönder
-- [ ] A acknowledged PROTOCOL v1 freeze (`PROTOCOL-FREEZE` → `FROZEN`)
-- [ ] Fake WARN session completed with A
+- [ ] A’ya freeze mesajını yapıştır / gönder — [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) **How to send** + Message to A
+- [ ] A acknowledged PROTOCOL v1 freeze (`PROTOCOL-FREEZE` → `FROZEN`) — **After A replies `ACK v1`**
+- [ ] Fake WARN session completed with A — aynı dosyadaki agenda
 
 ### 2.4 Offline AI (PC, UNO Q şart değil)
 
@@ -111,7 +111,7 @@
 
 ## Hızlı “şimdi ne?”
 
-1. [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) mesajını A’ya yapıştır → ack
-2. UNO Q gelince: desk flash + Serial/ARMED (§2.2)
+1. [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) **How to send** → Message to A’yı yapıştır → `ACK v1` → **After A replies**
+2. UNO Q gelince: [firmware/unoq-mcu/README.md](../firmware/unoq-mcu/README.md) **Desk flash acceptance** (§2.2)
 3. UNO Q Linux’ta `download_models` + `DETECTOR=mobilenet_ssd` re-test
 4. Parça → smoke → entegrasyon → demo (§3–5)

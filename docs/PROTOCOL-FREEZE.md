@@ -33,6 +33,12 @@ Change ports or `WARN_*` strings only with **both** A and B approval + version b
 - [ ] [network-plan.md](network-plan.md) IPs / STA plan agreed (secrets offline)
 - [ ] A ack received → set status `FROZEN` + date above
 
+## How to send
+
+1. Copy the **Message to A** block below (single source — do not rewrite ports or `WARN_*`).
+2. Paste into chat with A.
+3. Wait for reply: `ACK v1` + A’s planned ESP IP.
+
 ## Message to A (paste into chat)
 
 ```text
@@ -58,6 +64,17 @@ Then we book ~15 min fake WARN_RED test (send_fake_warn).
 
 TR kısa: Protokol v1’i donduruyoruz; port/string değişmez. Aynı Wi-Fi, sen 5005 gönder / 5006 dinle. Röle Wi-Fi ile kesilmez.
 ```
+
+## After A replies `ACK v1`
+
+1. Status table above: set **Freeze status** → `FROZEN`; fill **Frozen date** (today).
+2. Tick every item in **Freeze checklist** above.
+3. Tick [TODO-B.md](TODO-B.md) §2.3: freeze mesajı gönderildi + A acknowledged (`PROTOCOL-FREEZE` → `FROZEN`).
+4. Mirror [integration-checklist.md](integration-checklist.md) §1 (status `FROZEN` + ports/`WARN_*`/hb boxes).
+5. Note A’s ESP IP offline (e.g. `linux/.env` when on the real network — do not commit secrets).
+6. Book fake WARN day using the agenda below — do **not** invent new WARN strings or ports.
+
+After freeze: change ports or `WARN_*` only with **both** A and B approval + version bump.
 
 ## Fake WARN day agenda (~15 min)
 

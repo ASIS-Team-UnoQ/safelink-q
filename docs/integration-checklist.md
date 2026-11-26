@@ -6,6 +6,8 @@ Freeze pack: [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) · [network-plan.md](netwo
 
 ## 1. Protokol freeze
 
+Ack sonrası adımlar: [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) → **After A replies `ACK v1`**.
+
 - [ ] [PROTOCOL.md](PROTOCOL.md) v1 A ve B tarafından okundu
 - [ ] [PROTOCOL-FREEZE.md](PROTOCOL-FREEZE.md) status → `FROZEN` (A ack)
 - [ ] Portlar: Node→Terminal **5005**, Terminal→Node **5006**
