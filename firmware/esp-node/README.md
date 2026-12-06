@@ -3,7 +3,36 @@
 **Person A** owns all ESP32-CAM firmware in this directory. Person **B** must not commit here.
 Contract: [`docs/PROTOCOL.md`](../../docs/PROTOCOL.md) v1 · Network: [`docs/network-plan.md`](../../docs/network-plan.md)
 
-## What it does
+## Network: the ESP32 is the hotspot
+
+No router or phone hotspot is needed. The ESP32-CAM creates its own Wi‑Fi network and the UNO Q joins it.
+
+```text
+ESP32-CAM  = hotspot "SafeLink-Q"   192.168.4.1   (always)
+UNO Q      = joins the hotspot      192.168.4.2   (static, set on the UNO Q)
+laptop/phone (optional, web UI)    192.168.4.10+ (DHCP)
+```
+
+| Who | Setting | Value |
+|-----|---------|-------|
+| A — `wifi_secrets.h` | `AP_SSID` / `AP_PASSWORD` | hotspot name + password (8–63 chars) |
+| A — `wifi_secrets.h` | `TERMINAL_IP` | `192.168.4.2` |
+| B — `linux/.env` | `ESP_IP` | `192.168.4.1` |
+| B — UNO Q Wi‑Fi | manual IP | `192.168.4.2/24`, no gateway |
+
+The UNO Q has **no internet** while it is on the hotspot. Run `pip install` and `python -m tools.download_models` before joining.
+
+### Joining from the UNO Q (Linux side, NetworkManager)
+
+```bash
+sudo nmcli dev wifi connect "SafeLink-Q" password "<AP_PASSWORD>" name safelink-q
+sudo nmcli con mod safelink-q ipv4.method manual ipv4.addresses 192.168.4.2/24 ipv4.never-default yes
+sudo nmcli con up safelink-q
+```
+
+Check with `ip addr` (shows `192.168.4.2`) and `ping 192.168.4.1`.
+
+## What it does (PROTOCOL v1)
 
 | Direction | Port | Payload |
 |-----------|------|---------|
@@ -17,19 +46,19 @@ Wi‑Fi WARN is **not** an e-stop. The node only shows and beeps. The relay is w
 
 | State | RGB LED | Buzzer |
 |-------|---------|--------|
-| Booting / Wi‑Fi connecting | solid blue | — |
+| Booting | solid blue | — |
+| LINK LOST (nobody joined the hotspot yet, or the UNO Q left) | blinking blue | double chirp every 2 s |
 | `WARN_CLEAR` | dim green | silent |
 | `WARN_YELLOW` | yellow | slow beep (1×/s) |
 | `WARN_ORANGE` | orange | fast beep (~3×/s) |
 | `WARN_RED` | red | continuous |
-| LINK LOST | blinking blue | double chirp every 2 s |
 
-On-board red LED (GPIO 33): solid when Wi‑Fi is connected, blinking while it is not.
+On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking while nobody has.
 
 ## Hardware
 
 - **ESP32-CAM (AI Thinker) + RHYX M21-45 camera.** The RHYX M21-45 uses the **GC2145** sensor, which has **no hardware JPEG**. The firmware captures RGB565 and encodes the JPEG in software (`frame2jpg`), with quality auto-tuned to keep each frame ≲14 KB. If you swap in an OV2640/OV5640, the firmware detects it and switches to native JPEG by itself.
-- 5 V **≥ 2 A** supply. Brownout resets on Wi‑Fi start almost always mean a weak supply or a long, thin USB cable.
+- 5 V **≥ 2 A** supply. Running the hotspot and the camera together draws current peaks, and a weak supply causes brownout resets.
 
 ### Wiring (SD card slot unused)
 
@@ -58,7 +87,7 @@ For a common-anode RGB, set `RGB_COMMON_ANODE 1` in `config.h`.
 
 1. Boards Manager: install **esp32 by Espressif Systems**. Compile-checked on **4.0.0**.
 2. Tools → Board → **AI Thinker ESP32-CAM** (PSRAM is enabled by this preset).
-3. Copy `wifi_secrets.h.example` → `wifi_secrets.h` and fill in SSID, password, `TERMINAL_IP` (UNO Q) and the node's static IP. This file is gitignored.
+3. Copy `wifi_secrets.h.example` → `wifi_secrets.h` and set `AP_SSID` and `AP_PASSWORD`. Leave `TERMINAL_IP` as `192.168.4.2`. This file is gitignored.
 4. Open `esp-node.ino`, Upload, then Serial Monitor at **115200**.
 
 Expected boot log:
@@ -66,50 +95,57 @@ Expected boot log:
 ```text
 [SLQ] SafeLink Q ESP32-CAM node, PROTOCOL v1
 [cam] sensor=GC2145 mode=RGB565 + software JPEG QVGA
-[net] STA ssid=... -> terminal 192.168.1.50:5005, listen :5006
-[net] Wi-Fi up, ip=192.168.1.60 rssi=-55
-[status] wifi=1 link=OK warn=CLEAR cam=GC2145 frames ok=25 fail=0 last=11234B q=60 hb=17
+[net] hotspot ssid=SafeLink-Q ip=192.168.4.1 ch=6 -> terminal 192.168.4.2:5005, listen :5006
+[link] LINK LOST                      <- normal until the UNO Q joins
+[net] device joined hotspot (clients=1, rssi=-48)
+[link] LINK OK
+[status] clients=1 rssi=-48 link=OK warn=CLEAR cam=GC2145 frames ok=25 fail=0 last=11234B q=60 hb=17
 ```
 
 ## Tests
 
-### 1. Bench (no network, no UNO Q)
+### 1. Bench (no UNO Q)
 
 In Serial Monitor (115200, newline on), type:
 
-- `BENCH` disables LINK LOST so you can test without Wi‑Fi.
+- `BENCH` disables LINK LOST so you can test with nobody on the hotspot.
 - `RED`, `ORANGE`, `YELLOW`, `CLEAR` (or the full `WARN_*`) check the LED colours and beep patterns.
 
 ### 2. Laptop dry-run (instead of the UNO Q)
 
-Set `TERMINAL_IP` to your laptop's IP, flash, then on the laptop:
+1. Join the laptop to the `SafeLink-Q` hotspot.
+2. Give the laptop the UNO Q's address. On macOS: System Settings → Wi‑Fi → Details → TCP/IP → Configure IPv4 **Manually**, IP `192.168.4.2`, mask `255.255.255.0`, no router.
+3. In B's `linux/`, run:
 
 ```bash
-cd linux && BRIDGE_ENABLED=0 python main.py          # receives 5005, web on :8080
-python -m tools.send_fake_warn RED --ip <ESP_IP>      # node goes red + continuous alarm
-python -m tools.send_fake_warn CLEAR --ip <ESP_IP>    # node back to green
+BRIDGE_ENABLED=0 ESP_IP=192.168.4.1 python main.py      # receives 5005, web on :8080
+python -m tools.send_fake_warn RED --ip 192.168.4.1      # node: red + continuous alarm
+python -m tools.send_fake_warn CLEAR --ip 192.168.4.1    # node: back to green
 ```
 
-Open `http://localhost:8080` to see the live frame. The macOS firewall must allow incoming UDP 5005 for Python.
+Open `http://localhost:8080` to see the live frame. The macOS firewall must allow incoming UDP 5005 for Python. Switch the laptop back to DHCP afterwards.
 
-Note: with B's default `DETECTOR=stub`, **every** frame counts as a person in the RED band. So the node should go red on its own as soon as frames reach `main.py`, which is itself a good end-to-end check. For real detection, use `DETECTOR=mobilenet_ssd` after `python -m tools.download_models`.
+With B's default `DETECTOR=stub`, **every** frame counts as a person in the RED band. So the node should go red on its own as soon as frames reach `main.py`, which is itself a good end-to-end check. For real detection, use `DETECTOR=mobilenet_ssd` after `python -m tools.download_models` (do it before joining the hotspot, since there's no internet on it).
 
 ### 3. Fake WARN day with B
 
-Follow the agenda in [`docs/PROTOCOL-FREEZE.md`](../../docs/PROTOCOL-FREEZE.md).
+Follow the agenda in [`docs/PROTOCOL-FREEZE.md`](../../docs/PROTOCOL-FREEZE.md) with `ESP_IP=192.168.4.1`.
 
 ## Tuning (`config.h`)
 
 | Setting | Default | Why change |
 |---------|---------|------------|
+| `AP_CHANNEL` | 6 | Try 1 or 11 if the venue's 2.4 GHz band is crowded |
+| `AP_MAX_CLIENTS` | 4 | UNO Q + viewers |
 | `FRAME_INTERVAL_MS` | 200 | Lower = more fps (and more Wi‑Fi load) |
-| `JPEG_TARGET_BYTES` | 14000 | Lower if frames get lost on a busy Wi‑Fi |
+| `JPEG_TARGET_BYTES` | 14000 | Lower if frames get lost |
 | `CAM_VFLIP` / `CAM_HMIRROR` | 0 | Match the physical camera mounting |
 | `TERMINAL_KEEPALIVE_EXPECTED` | **0** | Set to 1 once the terminal re-sends WARN_* periodically (see below) |
 | `LINK_LOST_MS` | 1000 | Node-side silence threshold (only when keepalive is on) |
 
 ## Known limits / open items
 
-- **Node-side "terminal silent" detection needs a keepalive.** The terminal currently sends `WARN_*` only when the level changes, so silence on 5006 is normal and the node can't tell it apart from a dead terminal. Until B re-sends the current `WARN_*` every ~300 ms (no new strings or ports needed), the node raises LINK LOST only when **Wi‑Fi drops**. The keepalive also fixes a lost `WARN_CLEAR` leaving the alarm stuck on.
+- **LINK OK means "some device joined the hotspot"**, not specifically the UNO Q. If only a phone joins, the node shows LINK OK while frames go nowhere. The terminal keepalive below fixes this too.
+- **Node-side "terminal silent" detection needs a keepalive.** The terminal currently sends `WARN_*` only when the level changes. Until B re-sends the current `WARN_*` every ~300 ms (no new strings or ports needed), LINK LOST on the node means "nobody on the hotspot". The keepalive also fixes a lost `WARN_CLEAR` leaving the alarm stuck on.
 - GC2145 colours can look slightly off in software-JPEG mode. Person detection is not sensitive to this, but check one frame on the web UI.
 - Compile-checked only (arduino-esp32 4.0.0). Not yet run on the real board.

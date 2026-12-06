@@ -5,7 +5,6 @@
 
 #include "config.h"
 
-// AI-Thinker ESP32-CAM pin map
 #define CAM_PIN_PWDN 32
 #define CAM_PIN_RESET -1
 #define CAM_PIN_XCLK 0
@@ -24,13 +23,12 @@
 #define CAM_PIN_PCLK 22
 
 namespace CameraNode {
-
 static bool s_nativeJpeg = false;
 static const char* s_name = "unknown";
 static int s_quality = JPEG_QUALITY_START;
 
-static camera_fb_t* s_fb = nullptr;   // held while a native JPEG is being sent
-static uint8_t* s_swJpeg = nullptr;   // heap buffer from frame2jpg()
+static camera_fb_t* s_fb = nullptr;
+static uint8_t* s_swJpeg = nullptr;
 
 static camera_config_t makeConfig(pixformat_t fmt) {
   camera_config_t c = {};
@@ -54,11 +52,11 @@ static camera_config_t makeConfig(pixformat_t fmt) {
   c.ledc_timer = LEDC_TIMER_0;
   c.ledc_channel = LEDC_CHANNEL_0;
   c.pixel_format = fmt;
-  c.frame_size = FRAMESIZE_QVGA;  // 320x240 — PROTOCOL v1 / docs/lanes.md
-  c.jpeg_quality = 12;            // native JPEG only (lower = better, 0..63)
+  c.frame_size = FRAMESIZE_QVGA;
+  c.jpeg_quality = 12;
   c.fb_count = 2;
   c.fb_location = CAMERA_FB_IN_PSRAM;
-  c.grab_mode = CAMERA_GRAB_LATEST;  // always the newest frame, no queue
+  c.grab_mode = CAMERA_GRAB_LATEST;
   return c;
 }
 
@@ -69,6 +67,7 @@ static void applyOrientation() {
   if (s->set_hmirror) s->set_hmirror(s, CAM_HMIRROR);
 }
 
+// GC2145 has no hardware JPEG: start in RGB565, switch to JPEG only if the sensor supports it.
 bool begin() {
   if (!psramFound()) {
     Serial.println("[cam] PSRAM not found — enable PSRAM in board settings "
@@ -76,7 +75,6 @@ bool begin() {
     return false;
   }
 
-  // Pass 1: RGB565 works on every supported sensor. Use it to identify the sensor.
   camera_config_t cfg = makeConfig(PIXFORMAT_RGB565);
   esp_err_t err = esp_camera_init(&cfg);
   if (err != ESP_OK) {
@@ -89,7 +87,6 @@ bool begin() {
   if (info) s_name = info->name;
   const bool jpegCapable = info && info->support_jpeg;
 
-  // Pass 2: sensors with a hardware JPEG encoder get re-initialised in JPEG mode.
   if (jpegCapable) {
     esp_camera_deinit();
     cfg = makeConfig(PIXFORMAT_JPEG);
@@ -105,7 +102,6 @@ bool begin() {
   Serial.printf("[cam] sensor=%s mode=%s QVGA\n", s_name,
                 s_nativeJpeg ? "native JPEG" : "RGB565 + software JPEG");
 
-  // Some sensors (GC2145 included) return dark/garbage first frames.
   for (int i = 0; i < 3; i++) {
     camera_fb_t* fb = esp_camera_fb_get();
     if (fb) esp_camera_fb_return(fb);
@@ -118,7 +114,7 @@ bool nativeJpeg() { return s_nativeJpeg; }
 int quality() { return s_quality; }
 
 bool grabJpeg(uint8_t** out, size_t* len) {
-  release();  // defensive: never leak a previous frame
+  release();
 
   camera_fb_t* fb = esp_camera_fb_get();
   if (!fb) return false;
@@ -133,7 +129,7 @@ bool grabJpeg(uint8_t** out, size_t* len) {
   uint8_t* jpg = nullptr;
   size_t jpgLen = 0;
   const bool ok = frame2jpg(fb, (uint8_t)s_quality, &jpg, &jpgLen);
-  esp_camera_fb_return(fb);  // raw frame no longer needed
+  esp_camera_fb_return(fb);
   if (!ok || !jpg) {
     if (jpg) free(jpg);
     return false;

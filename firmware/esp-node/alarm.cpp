@@ -1,20 +1,19 @@
 #include "alarm.h"
 #include "config.h"
 
-// (LEDC timer 0 / channel 0).
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
 static void pwmAttach(uint8_t pin, uint32_t freq, uint8_t bits, uint8_t ch) {
   ledcAttachChannel(pin, freq, bits, ch);
 }
-static void pwmWrite(uint8_t pin, uint8_t /*ch*/, uint32_t duty) { ledcWrite(pin, duty); }
-static void pwmTone(uint8_t pin, uint8_t /*ch*/, uint32_t freq) { ledcWriteTone(pin, freq); }
+static void pwmWrite(uint8_t pin, uint8_t , uint32_t duty) { ledcWrite(pin, duty); }
+static void pwmTone(uint8_t pin, uint8_t , uint32_t freq) { ledcWriteTone(pin, freq); }
 #else
 static void pwmAttach(uint8_t pin, uint32_t freq, uint8_t bits, uint8_t ch) {
   ledcSetup(ch, freq, bits);
   ledcAttachPin(pin, ch);
 }
-static void pwmWrite(uint8_t /*pin*/, uint8_t ch, uint32_t duty) { ledcWrite(ch, duty); }
-static void pwmTone(uint8_t /*pin*/, uint8_t ch, uint32_t freq) { ledcWriteTone(ch, freq); }
+static void pwmWrite(uint8_t , uint8_t ch, uint32_t duty) { ledcWrite(ch, duty); }
+static void pwmTone(uint8_t , uint8_t ch, uint32_t freq) { ledcWriteTone(ch, freq); }
 #endif
 
 void Alarm::begin() {
@@ -40,7 +39,6 @@ void Alarm::tone(uint32_t freq) {
   lastFreq_ = freq;
   pwmTone(PIN_BUZZER, LEDC_CH_BUZZER, freq);
 }
-
 
 static bool pulse(uint32_t now, uint32_t periodMs, uint32_t onMs) {
   return (now % periodMs) < onMs;

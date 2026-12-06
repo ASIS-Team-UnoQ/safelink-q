@@ -13,10 +13,6 @@ inline const char* warnName(WarnLevel w) {
   }
 }
 
-// Parses PROTOCOL v1 commands: exactly WARN_CLEAR | WARN_YELLOW | WARN_ORANGE |
-// WARN_RED (surrounding whitespace / CR / LF ignored). Case-sensitive on purpose:
-// no aliases on the wire. allowShort=true additionally accepts CLEAR/RED/...
-// (used only for Serial Monitor bench tests).
 inline bool parseWarn(const char* buf, size_t len, WarnLevel& out, bool allowShort = false) {
   while (len > 0 && isspace((unsigned char)buf[0])) { buf++; len--; }
   while (len > 0 && isspace((unsigned char)buf[len - 1])) { len--; }

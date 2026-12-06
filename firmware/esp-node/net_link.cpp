@@ -8,32 +8,33 @@
 #include "secrets.h"
 
 namespace NetLink {
-
 static int s_frameSock = -1;
 static int s_hbSock = -1;
 static int s_rxSock = -1;
 static sockaddr_in s_terminal = {};
 
+// Raw sockets: WiFiUDP splits packets at 1460 bytes, but each JPEG must be one datagram.
 static int makeTxSocket() {
   int fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
   if (fd < 0) Serial.printf("[net] socket() failed errno=%d\n", errno);
   return fd;
 }
 
-void begin() {
-  WiFi.mode(WIFI_STA);
-  WiFi.setSleep(false);  // WIFI_PS_NONE: modem sleep adds 100+ ms latency
-  WiFi.setAutoReconnect(true);
+bool begin() {
+  WiFi.mode(WIFI_AP);
 
-#if USE_STATIC_IP
-  IPAddress ip, gw, mask;
-  ip.fromString(NODE_IP);
-  gw.fromString(NODE_GATEWAY);
-  mask.fromString(NODE_SUBNET);
-  if (!WiFi.config(ip, gw, mask)) Serial.println("[net] static IP config failed");
-#endif
+  IPAddress apIp, mask, leaseStart;
+  apIp.fromString(AP_IP);
+  mask.fromString(AP_SUBNET);
+  leaseStart.fromString(AP_DHCP_LEASE_START);
 
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  if (!WiFi.softAPConfig(apIp, apIp, mask, leaseStart)) {
+    Serial.println("[net] softAPConfig failed");
+  }
+  if (!WiFi.softAP(AP_SSID, AP_PASSWORD, AP_CHANNEL, 0, AP_MAX_CLIENTS)) {
+    Serial.println("[net] softAP start FAILED");
+    return false;
+  }
   esp_wifi_set_ps(WIFI_PS_NONE);
 
   s_terminal.sin_family = AF_INET;
@@ -54,27 +55,34 @@ void begin() {
     }
   }
 
-  Serial.printf("[net] STA ssid=%s -> terminal %s:%d, listen :%d\n", WIFI_SSID,
-                TERMINAL_IP, UDP_TX_PORT, UDP_RX_PORT);
+  Serial.printf("[net] hotspot ssid=%s ip=%s ch=%d -> terminal %s:%d, listen :%d\n", AP_SSID,
+                WiFi.softAPIP().toString().c_str(), AP_CHANNEL, TERMINAL_IP, UDP_TX_PORT,
+                UDP_RX_PORT);
+  return true;
 }
 
-bool wifiUp() { return WiFi.status() == WL_CONNECTED; }
-String localIp() { return WiFi.localIP().toString(); }
-int rssi() { return WiFi.RSSI(); }
+bool clientConnected() { return WiFi.softAPgetStationNum() > 0; }
+int clientCount() { return WiFi.softAPgetStationNum(); }
+String localIp() { return WiFi.softAPIP().toString(); }
+
+int clientRssi() {
+  wifi_sta_list_t list = {};
+  if (esp_wifi_ap_get_sta_list(&list) != ESP_OK || list.num == 0) return 0;
+  return list.sta[0].rssi;
+}
 
 static bool sendTo(int fd, const void* data, size_t len) {
-  if (fd < 0 || !wifiUp()) return false;
+  if (fd < 0 || !clientConnected()) return false;
   int n = sendto(fd, data, len, 0, (sockaddr*)&s_terminal, sizeof(s_terminal));
   return n == (int)len;
 }
 
 bool sendFrame(const uint8_t* data, size_t len) {
-  if (len < 2 || data[0] != 0xFF || data[1] != 0xD8) return false;  // PROTOCOL: JPEG only
+  if (len < 2 || data[0] != 0xFF || data[1] != 0xD8) return false;
   return sendTo(s_frameSock, data, len);
 }
 
 bool sendHeartbeat(uint32_t seq) {
-  // Exactly the PROTOCOL v1 example fields.
   char buf[128];
   int n = snprintf(buf, sizeof(buf),
                    "{\"type\":\"hb\",\"node_id\":\"%s\",\"seq\":%lu,\"ts_ms\":%lu}",
@@ -91,7 +99,7 @@ bool pollWarn(WarnLevel& level) {
     sockaddr_in from = {};
     socklen_t fromLen = sizeof(from);
     int n = recvfrom(s_rxSock, buf, sizeof(buf), MSG_DONTWAIT, (sockaddr*)&from, &fromLen);
-    if (n <= 0) break;  // EWOULDBLOCK: nothing more queued
+    if (n <= 0) break;
     WarnLevel parsed;
     if (parseWarn(buf, (size_t)n, parsed)) {
       level = parsed;
@@ -106,4 +114,4 @@ bool pollWarn(WarnLevel& level) {
   return got;
 }
 
-}  // namespace NetLink
+}
