@@ -86,7 +86,7 @@ For a common-anode RGB, set `RGB_COMMON_ANODE 1` in `config.h`.
 ## Build (Arduino IDE 2)
 
 1. Boards Manager: install **esp32 by Espressif Systems**. Compile-checked on **4.0.0**.
-2. Tools → Board → **AI Thinker ESP32-CAM** (PSRAM is enabled by this preset).
+2. Tools → Board → **AI Thinker ESP32-CAM** (PSRAM is enabled by this preset). Then set **Tools → Flash Mode → DIO** and **Tools → Flash Frequency → 40MHz**. With the default QIO/80MHz, our board crashes at boot (`Failed to set QIE bit` + `esp_flash_spi_init` assert).
 3. Copy `wifi_secrets.h.example` → `wifi_secrets.h` and set `AP_SSID` and `AP_PASSWORD`. Leave `TERMINAL_IP` as `192.168.4.2`. This file is gitignored.
 4. Open `esp-node.ino`, Upload, then Serial Monitor at **115200**.
 
@@ -123,7 +123,39 @@ python -m tools.send_fake_warn RED --ip 192.168.4.1      # node: red + continuou
 python -m tools.send_fake_warn CLEAR --ip 192.168.4.1    # node: back to green
 ```
 
-Open `http://localhost:8080` to see the live frame. The macOS firewall must allow incoming UDP 5005 for Python. Switch the laptop back to DHCP afterwards.
+Open `http://localhost:8080` to see the live frame. Switch the laptop back to DHCP afterwards.
+
+**macOS:** recent macOS silently blocks Python from local-network traffic unless the app running it (Terminal, or the IDE/app terminal) has **System Settings → Privacy & Security → Local Network** permission. Symptom: `sudo tcpdump -i en0 -n udp port 5005` shows the ESP's packets arriving, but `main.py` stays `LINK_LOST`, and `send_fake_warn` fails with `No route to host`. If enabling it doesn't help, use a Windows/Linux laptop (below).
+
+#### Windows laptop (PowerShell)
+
+1. **While still on normal internet**, in B's `linux/` folder:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+2. **Allow incoming UDP 5005** (PowerShell **as Administrator**, once):
+   ```powershell
+   New-NetFirewallRule -DisplayName "SafeLink-Q UDP 5005" -Direction Inbound -Protocol UDP -LocalPort 5005 -Action Allow -Profile Any
+   ```
+3. **Join `SafeLink-Q`** and set the static IP (PowerShell **as Administrator**; adapter is usually `Wi-Fi`, see `Get-NetAdapter`):
+   ```powershell
+   netsh interface ip set address name="Wi-Fi" static 192.168.4.2 255.255.255.0
+   ipconfig        # Wi-Fi must show 192.168.4.2
+   ping 192.168.4.1
+   ```
+4. **Run the terminal** (normal PowerShell, venv active, in `linux/`):
+   ```powershell
+   $env:ESP_IP="192.168.4.1"; $env:BRIDGE_ENABLED="0"; $env:DETECTOR="stub"; $env:WEB_HOST="127.0.0.1"
+   python main.py
+   ```
+   If Windows asks to allow Python on networks, tick **Private and Public** → Allow.
+5. Open `http://127.0.0.1:8080`. Expected: `link_lost=false frame=true`, the camera picture, `level=RED` (stub). In a second PowerShell (venv active): `python -m tools.send_fake_warn CLEAR --ip 192.168.4.1`. The ESP serial should show `[warn] ... (udp)`.
+6. **Afterwards**, back to automatic IP (as Administrator):
+   ```powershell
+   netsh interface ip set address name="Wi-Fi" dhcp
+   ```
 
 With B's default `DETECTOR=stub`, **every** frame counts as a person in the RED band. So the node should go red on its own as soon as frames reach `main.py`, which is itself a good end-to-end check. For real detection, use `DETECTOR=mobilenet_ssd` after `python -m tools.download_models` (do it before joining the hotspot, since there's no internet on it).
 
