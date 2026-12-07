@@ -22,7 +22,7 @@
 
 // Typical 5V relay module: IN active HIGH. Set to 0 if your board is active-LOW.
 #ifndef RELAY_ACTIVE_HIGH
-#define RELAY_ACTIVE_HIGH 1
+#define RELAY_ACTIVE_HIGH 0
 #endif
 
 #define OLED_I2C_ADDR 0x3C
@@ -36,5 +36,5 @@
 
 // Set to 1 for Serial Monitor status lines (115200). Never use Serial1 (Router).
 #ifndef SAFELINK_SERIAL_DEBUG
-#define SAFELINK_SERIAL_DEBUG 0
+#define SAFELINK_SERIAL_DEBUG 1
 #endif
