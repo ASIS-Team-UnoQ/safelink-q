@@ -10,6 +10,7 @@ Forklift rear-view proximity warnings over Wi‑Fi — wired e-stop on Arduino U
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-prototype-F5A623?style=for-the-badge&labelColor=0B1220" alt="Prototype"/>
+  <img src="https://img.shields.io/badge/license-MIT-2A9D8F?style=for-the-badge&labelColor=0B1220" alt="MIT License"/>
   <img src="https://img.shields.io/badge/Arduino-UNO%20Q-2A9D8F?style=for-the-badge&labelColor=0B1220" alt="Arduino UNO Q"/>
   <img src="https://img.shields.io/badge/ESP32--CAM-node-E87B1A?style=for-the-badge&labelColor=0B1220" alt="ESP32-CAM"/>
   <img src="https://img.shields.io/badge/team-ASIS--Team--UnoQ-E8EEF4?style=for-the-badge&labelColor=0B1220" alt="ASIS-Team-UnoQ"/>
@@ -22,7 +23,9 @@ Forklift rear-view proximity warnings over Wi‑Fi — wired e-stop on Arduino U
   ·
   <a href="docs/scope.md"><strong>Kapsam</strong></a>
   ·
-  <a href="docs/demo-45s.md"><strong>45 sn demo</strong></a>
+  <a href="LICENSE"><strong>MIT</strong></a>
+  ·
+  <a href="docs/LICENSE-NOTES.md"><strong>Lisans notları</strong></a>
 </p>
 
 ---
@@ -137,6 +140,8 @@ safelink-q/
 | [docs/integration-checklist.md](docs/integration-checklist.md) | A+B entegrasyon |
 | [docs/WEEKLY-TODO-2026-12-06.md](docs/WEEKLY-TODO-2026-12-06.md) | Haftalık A/B TODO |
 | [assets/palette.md](assets/palette.md) | README renk paleti |
+| [LICENSE](LICENSE) | MIT (yasal metin) |
+| [docs/LICENSE-NOTES.md](docs/LICENSE-NOTES.md) | Ne olur / ne olmaz (TR) |
 
 ---
 
@@ -160,7 +165,7 @@ Runbook’lar klasör README’lerinde — buraya yapıştırılmadı:
 - Wi‑Fi **asla** stop yolu değildir.
 - Üretim hattına güvenlik bileşeni olarak bağlanmamalıdır.
 
-Tam metin: [docs/scope.md](docs/scope.md)
+Tam metin: [docs/scope.md](docs/scope.md) · Lisans özeti: [docs/LICENSE-NOTES.md](docs/LICENSE-NOTES.md)
 
 ---
 
