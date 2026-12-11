@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="280" viewBox="0 0 880 280" fill="none" role="img" aria-label="Dual path: Wi-Fi warn vs wired e-stop">
+  <rect width="880" height="280" rx="20" fill="#0B1220"/>
+  <text x="40" y="42" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">İki yol · Dual path</text>
+  <text x="40" y="68" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Wi‑Fi uyarır · Kablo keser</text>
+
+  <!-- Warn path -->
+  <rect x="40" y="96" width="380" height="140" rx="14" fill="#1A2332" stroke="#F5A623" stroke-width="2"/>
+  <text x="60" y="128" fill="#F5A623" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Wi‑Fi UYARI</text>
+  <text x="60" y="156" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">AI + sabit şeritler → WARN_*</text>
+  <text x="60" y="178" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">UDP 5005 JPEG/hb · 5006 WARN</text>
+  <text x="60" y="208" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">LED / buzzer / OLED — röle YOK</text>
+
+  <!-- E-stop path -->
+  <rect x="460" y="96" width="380" height="140" rx="14" fill="#1A2332" stroke="#D62828" stroke-width="2"/>
+  <text x="480" y="128" fill="#D62828" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700">KABLOLU E-STOP</text>
+  <text x="480" y="156" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Mantar → MCU GPIO → röle</text>
+  <text x="480" y="178" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">Zone 1–3 · START · KEY RESET</text>
+  <text x="480" y="208" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">STOP · Zone X — hat kesilir</text>
+</svg>

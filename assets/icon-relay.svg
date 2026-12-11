@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="Wired relay">
+  <rect width="64" height="64" rx="14" fill="#1A2332"/>
+  <path d="M18 20h10v24H18V20z" stroke="#E8EEF4" stroke-width="2.5"/>
+  <path d="M36 28h12" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M36 36h12" stroke="#D62828" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="33" cy="28" r="3" fill="#F5A623"/>
+  <circle cx="33" cy="36" r="3" fill="#D62828"/>
+  <path d="M28 24h5M28 40h5" stroke="#E8EEF4" stroke-width="2" stroke-linecap="round"/>
+</svg>
