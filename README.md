@@ -141,7 +141,7 @@ safelink-q/
 | [docs/WEEKLY-TODO-2026-12-06.md](docs/WEEKLY-TODO-2026-12-06.md) | Haftalık A/B TODO |
 | [assets/palette.md](assets/palette.md) | README renk paleti |
 | [LICENSE](LICENSE) | MIT (yasal metin) |
-| [docs/LICENSE-NOTES.md](docs/LICENSE-NOTES.md) | Ne olur / ne olmaz (TR) |
+| [docs/LICENSE-NOTES.md](docs/LICENSE-NOTES.md) |
 
 ---
 
