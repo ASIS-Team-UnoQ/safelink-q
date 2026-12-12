@@ -38,8 +38,8 @@
 
 // GPIO 12 is a boot strap pin, keep it free.
 #define PIN_BUZZER 13
-#define PIN_RGB_R 14
-#define PIN_RGB_G 15
+#define PIN_RGB_R 15
+#define PIN_RGB_G 14
 #define PIN_RGB_B 2
 #define PIN_STATUS_LED 33
 

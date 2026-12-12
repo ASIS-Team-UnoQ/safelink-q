@@ -65,8 +65,8 @@ On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking
 | Part | ESP32-CAM pin | Note |
 |------|---------------|------|
 | Buzzer (passive) | **GPIO 13** | Through an NPN transistor (BC547/2N2222, 1 kΩ base). A bare magnetic buzzer draws too much for a GPIO. |
-| RGB red | **GPIO 14** | Common cathode, 330 Ω per leg, cathode → GND |
-| RGB green | **GPIO 15** | Same |
+| RGB red | **GPIO 15** | Common cathode, 330 Ω per leg, cathode → GND |
+| RGB green | **GPIO 14** | Same |
 | RGB blue | **GPIO 2** | Same. GPIO 2 must be LOW/floating while flashing; the LED + resistor to GND is fine. |
 | GND | GND | Shared ground |
 
