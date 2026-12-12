@@ -11,7 +11,7 @@ class Alarm {
   void update();
 
  private:
-  void rgb(uint8_t r, uint8_t g, uint8_t b);
+  void leds(bool red, bool yellow, bool green);
   void tone(uint32_t freq);
 
   WarnLevel level_ = WarnLevel::CLEAR;

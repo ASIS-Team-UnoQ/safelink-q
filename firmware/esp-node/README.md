@@ -44,13 +44,13 @@ Wi‑Fi WARN is **not** an e-stop. The node only shows and beeps. The relay is w
 
 ### Local alarm
 
-| State | RGB LED | Buzzer |
+| State | LEDs | Buzzer |
 |-------|---------|--------|
-| Booting | solid blue | — |
-| LINK LOST (nobody joined the hotspot yet, or the UNO Q left) | blinking blue | double chirp every 2 s |
-| `WARN_CLEAR` | dim green | silent |
+| Booting | all three on | — |
+| LINK LOST (nobody joined the hotspot yet, or the UNO Q left) | yellow blinking | double chirp every 2 s |
+| `WARN_CLEAR` | green | silent |
 | `WARN_YELLOW` | yellow | slow beep (1×/s) |
-| `WARN_ORANGE` | orange | fast beep (~3×/s) |
+| `WARN_ORANGE` | yellow + red | fast beep (~3×/s) |
 | `WARN_RED` | red | continuous |
 
 On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking while nobody has.
@@ -65,13 +65,12 @@ On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking
 | Part | ESP32-CAM pin | Note |
 |------|---------------|------|
 | Buzzer (passive) | **GPIO 13** | Through an NPN transistor (BC547/2N2222, 1 kΩ base). A bare magnetic buzzer draws too much for a GPIO. |
-| RGB red | **GPIO 15** | Common cathode, 330 Ω per leg, cathode → GND |
-| RGB green | **GPIO 14** | Same |
-| RGB blue | **GPIO 2** | Same. GPIO 2 must be LOW/floating while flashing; the LED + resistor to GND is fine. |
+| Red LED | **GPIO 14** | GPIO → 330 Ω → long leg (+); short leg (−) → GND |
+| Yellow LED | **GPIO 15** | Same |
+| Green LED | **GPIO 2** | Same. GPIO 2 must be LOW/floating while flashing; the LED + resistor to GND is fine. |
 | GND | GND | Shared ground |
 
 Left free on purpose: GPIO 12 (boot strap: must be LOW at boot), GPIO 4 (bright flash LED), GPIO 16 (PSRAM).
-For a common-anode RGB, set `RGB_COMMON_ANODE 1` in `config.h`.
 
 ### Flashing with FTDI (3.3 V/5 V adapter)
 
