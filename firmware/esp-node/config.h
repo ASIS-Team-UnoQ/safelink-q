@@ -11,12 +11,21 @@
 #define AP_CHANNEL 6
 #define AP_MAX_CLIENTS 4
 
-#define FRAME_INTERVAL_MS 200
-#define JPEG_QUALITY_START 60
+// 0 = as fast as possible; set e.g. 100 to cap at ~10 fps if Wi-Fi gets overloaded.
+#define FRAME_INTERVAL_MS 0
+#define ENCODER_TASKS 2
+// YUV422 skips the RGB->YCbCr step in the JPEG encoder; falls back to RGB565 if the sensor refuses.
+#define CAM_TRY_YUV422 0
+#define JPEG_QUALITY_START 55
 #define JPEG_QUALITY_MIN 25
-#define JPEG_QUALITY_MAX 80
+#define JPEG_QUALITY_MAX 65
 #define JPEG_TARGET_BYTES 14000
 #define JPEG_MAX_BYTES 60000
+
+// FRAMESIZE_QVGA = 320x240 (PROTOCOL v1). FRAMESIZE_HQVGA = 240x176: ~45% fewer pixels, faster encode.
+#ifndef CAM_FRAME_SIZE
+#define CAM_FRAME_SIZE FRAMESIZE_QVGA
+#endif
 
 #define CAM_VFLIP 0
 #define CAM_HMIRROR 0

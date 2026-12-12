@@ -19,28 +19,71 @@ static bool g_cameraOk = false;
 
 static std::atomic<uint32_t> g_framesSent{0};
 static std::atomic<uint32_t> g_framesFailed{0};
-static std::atomic<uint32_t> g_lastFrameBytes{0};
+static std::atomic<uint32_t> g_framesStale{0};
+static std::atomic<uint32_t> g_statFrames{0};
+static std::atomic<uint32_t> g_statEncodeUs{0};
+static std::atomic<uint32_t> g_statWaitUs{0};
+static std::atomic<uint32_t> g_statBytes{0};
 
-static void cameraTask(void*) {
-  TickType_t lastWake = xTaskGetTickCount();
+static SemaphoreHandle_t g_sendLock = nullptr;
+static uint32_t g_lastSentSeq = 0;
+static std::atomic<uint32_t> g_nextGrabMs{0};
+
+static void waitForFrameSlot() {
+  if (FRAME_INTERVAL_MS == 0) return;
   for (;;) {
-    vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(FRAME_INTERVAL_MS));
-    if (!NetLink::clientConnected()) continue;
-
-    uint8_t* jpg = nullptr;
-    size_t len = 0;
-    if (!CameraNode::grabJpeg(&jpg, &len)) {
-      g_framesFailed++;
+    const uint32_t now = millis();
+    uint32_t slot = g_nextGrabMs.load();
+    if ((int32_t)(now - slot) < 0) {
+      vTaskDelay(pdMS_TO_TICKS(slot - now));
       continue;
     }
-    if (len <= JPEG_MAX_BYTES && NetLink::sendFrame(jpg, len)) {
+    if (g_nextGrabMs.compare_exchange_weak(slot, now + FRAME_INTERVAL_MS)) return;
+  }
+}
+
+static void encoderTask(void*) {
+  for (;;) {
+    if (!NetLink::clientConnected()) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
+    waitForFrameSlot();
+
+    CameraNode::Frame f;
+    if (!CameraNode::grab(f)) {
+      g_framesFailed++;
+      vTaskDelay(1);
+      continue;
+    }
+
+    bool sent = false;
+    bool stale = false;
+    if (f.len <= JPEG_MAX_BYTES) {
+      xSemaphoreTake(g_sendLock, portMAX_DELAY);
+      if (f.seq > g_lastSentSeq) {
+        sent = NetLink::sendFrame(f.data, f.len);
+        if (sent) g_lastSentSeq = f.seq;
+      } else {
+        stale = true;
+      }
+      xSemaphoreGive(g_sendLock);
+    }
+
+    if (sent) {
       g_framesSent++;
+      g_statFrames++;
+      g_statEncodeUs += f.encodeUs;
+      g_statWaitUs += f.waitUs;
+      g_statBytes += f.len;
+    } else if (stale) {
+      g_framesStale++;
     } else {
       g_framesFailed++;
     }
-    g_lastFrameBytes = len;
-    CameraNode::release();
-    CameraNode::tuneQuality(len);
+    CameraNode::tuneQuality(f.len);
+    CameraNode::release(f);
+    vTaskDelay(1);
   }
 }
 
@@ -125,7 +168,12 @@ void setup() {
   g_alarm.setBooting(false);
 
   if (g_cameraOk) {
-    xTaskCreatePinnedToCore(cameraTask, "cam", 8192, nullptr, 1, nullptr, 0);
+    g_sendLock = xSemaphoreCreateMutex();
+    for (int i = 0; i < ENCODER_TASKS; i++) {
+      char name[8];
+      snprintf(name, sizeof(name), "enc%d", i);
+      xTaskCreatePinnedToCore(encoderTask, name, 12288, nullptr, 1, nullptr, i % 2);
+    }
   } else {
     Serial.println("[SLQ] camera FAILED — heartbeat + alarm still running");
   }
@@ -156,11 +204,22 @@ void loop() {
   static uint32_t nextStatus = 0;
   if ((int32_t)(now - nextStatus) >= 0) {
     nextStatus = now + 5000;
-    Serial.printf("[status] clients=%d rssi=%d link=%s warn=%s cam=%s frames ok=%lu fail=%lu last=%luB q=%d hb=%lu\n",
-                  NetLink::clientCount(), NetLink::clientRssi(), g_linkLost ? "LOST" : "OK", warnName(g_level),
-                  g_cameraOk ? CameraNode::sensorName() : "FAILED",
+    static uint32_t lastStatusMs = 0;
+    const uint32_t frames = g_statFrames.exchange(0);
+    const uint32_t encUs = g_statEncodeUs.exchange(0);
+    const uint32_t waitUs = g_statWaitUs.exchange(0);
+    const uint32_t bytes = g_statBytes.exchange(0);
+    const uint32_t spanMs = lastStatusMs ? now - lastStatusMs : 5000;
+    lastStatusMs = now;
+    const float fps = spanMs ? frames * 1000.0f / spanMs : 0.0f;
+    Serial.printf("[status] clients=%d rssi=%d link=%s warn=%s cam=%s fps=%.1f enc=%lums wait=%lums size=%luB q=%d sent=%lu fail=%lu stale=%lu hb=%lu\n",
+                  NetLink::clientCount(), NetLink::clientRssi(), g_linkLost ? "LOST" : "OK",
+                  warnName(g_level), g_cameraOk ? CameraNode::sensorName() : "FAILED", fps,
+                  (unsigned long)(frames ? encUs / frames / 1000 : 0),
+                  (unsigned long)(frames ? waitUs / frames / 1000 : 0),
+                  (unsigned long)(frames ? bytes / frames : 0), CameraNode::quality(),
                   (unsigned long)g_framesSent.load(), (unsigned long)g_framesFailed.load(),
-                  (unsigned long)g_lastFrameBytes.load(), CameraNode::quality(), (unsigned long)seq);
+                  (unsigned long)g_framesStale.load(), (unsigned long)seq);
   }
 #endif
 

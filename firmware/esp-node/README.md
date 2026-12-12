@@ -99,7 +99,7 @@ Expected boot log:
 [link] LINK LOST                      <- normal until the UNO Q joins
 [net] device joined hotspot (clients=1, rssi=-48)
 [link] LINK OK
-[status] clients=1 rssi=-48 link=OK warn=CLEAR cam=GC2145 frames ok=25 fail=0 last=11234B q=60 hb=17
+[status] clients=1 rssi=-48 link=OK warn=CLEAR cam=GC2145 fps=<n> enc=<ms> wait=<ms> size=<bytes> q=<n> sent=<n> fail=<n> stale=<n> hb=<n>
 ```
 
 ## Tests
@@ -169,7 +169,8 @@ Follow the agenda in [`docs/PROTOCOL-FREEZE.md`](../../docs/PROTOCOL-FREEZE.md) 
 |---------|---------|------------|
 | `AP_CHANNEL` | 6 | Try 1 or 11 if the venue's 2.4 GHz band is crowded |
 | `AP_MAX_CLIENTS` | 4 | UNO Q + viewers |
-| `FRAME_INTERVAL_MS` | 200 | Lower = more fps (and more Wi‑Fi load) |
+| `FRAME_INTERVAL_MS` | 0 | 0 = as fast as possible. Set e.g. 100 to cap at ~10 fps if the Wi‑Fi gets overloaded |
+| `ENCODER_TASKS` | 2 | JPEG encoders running in parallel (one per CPU core). Software JPEG is the slowest step for the GC2145 |
 | `JPEG_TARGET_BYTES` | 14000 | Lower if frames get lost |
 | `CAM_VFLIP` / `CAM_HMIRROR` | 0 | Match the physical camera mounting |
 | `TERMINAL_KEEPALIVE_EXPECTED` | **0** | Set to 1 once the terminal re-sends WARN_* periodically (see below) |

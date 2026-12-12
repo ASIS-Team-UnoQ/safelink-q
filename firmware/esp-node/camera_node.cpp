@@ -1,7 +1,10 @@
 #include "camera_node.h"
 
 #include <esp_camera.h>
+#include <esp_timer.h>
 #include <img_converters.h>
+
+#include <atomic>
 
 #include "config.h"
 
@@ -25,10 +28,10 @@
 namespace CameraNode {
 static bool s_nativeJpeg = false;
 static const char* s_name = "unknown";
-static int s_quality = JPEG_QUALITY_START;
-
-static camera_fb_t* s_fb = nullptr;
-static uint8_t* s_swJpeg = nullptr;
+static const char* s_mode = "RGB565 + software JPEG";
+static std::atomic<int> s_quality{JPEG_QUALITY_START};
+static SemaphoreHandle_t s_grabLock = nullptr;
+static uint32_t s_seq = 0;
 
 static camera_config_t makeConfig(pixformat_t fmt) {
   camera_config_t c = {};
@@ -52,9 +55,9 @@ static camera_config_t makeConfig(pixformat_t fmt) {
   c.ledc_timer = LEDC_TIMER_0;
   c.ledc_channel = LEDC_CHANNEL_0;
   c.pixel_format = fmt;
-  c.frame_size = FRAMESIZE_QVGA;
+  c.frame_size = CAM_FRAME_SIZE;
   c.jpeg_quality = 12;
-  c.fb_count = 2;
+  c.fb_count = ENCODER_TASKS + 1;
   c.fb_location = CAMERA_FB_IN_PSRAM;
   c.grab_mode = CAMERA_GRAB_LATEST;
   return c;
@@ -96,11 +99,34 @@ bool begin() {
       return false;
     }
     s_nativeJpeg = true;
+    s_mode = "native JPEG";
+  } else if (CAM_TRY_YUV422) {
+    esp_camera_deinit();
+    cfg = makeConfig(PIXFORMAT_YUV422);
+    bool ok = esp_camera_init(&cfg) == ESP_OK;
+    if (ok) {
+      camera_fb_t* fb = esp_camera_fb_get();
+      ok = fb && fb->format == PIXFORMAT_YUV422;
+      if (fb) esp_camera_fb_return(fb);
+    }
+    if (ok) {
+      s_mode = "YUV422 + software JPEG";
+    } else {
+      esp_camera_deinit();
+      cfg = makeConfig(PIXFORMAT_RGB565);
+      if (esp_camera_init(&cfg) != ESP_OK) {
+        Serial.println("[cam] RGB565 re-init failed");
+        return false;
+      }
+    }
   }
 
+  s_grabLock = xSemaphoreCreateMutex();
   applyOrientation();
-  Serial.printf("[cam] sensor=%s mode=%s QVGA\n", s_name,
-                s_nativeJpeg ? "native JPEG" : "RGB565 + software JPEG");
+  sensor_t* sz = esp_camera_sensor_get();
+  const int w = sz ? resolution[sz->status.framesize].width : 0;
+  const int h = sz ? resolution[sz->status.framesize].height : 0;
+  Serial.printf("[cam] sensor=%s mode=%s %dx%d\n", s_name, s_mode, w, h);
 
   for (int i = 0; i < 3; i++) {
     camera_fb_t* fb = esp_camera_fb_get();
@@ -111,55 +137,53 @@ bool begin() {
 
 const char* sensorName() { return s_name; }
 bool nativeJpeg() { return s_nativeJpeg; }
-int quality() { return s_quality; }
+int quality() { return s_quality.load(); }
 
-bool grabJpeg(uint8_t** out, size_t* len) {
-  release();
-
+bool grab(Frame& f) {
+  f = Frame();
+  const int64_t t0 = esp_timer_get_time();
+  xSemaphoreTake(s_grabLock, portMAX_DELAY);
   camera_fb_t* fb = esp_camera_fb_get();
+  if (fb) f.seq = ++s_seq;
+  xSemaphoreGive(s_grabLock);
   if (!fb) return false;
+  const int64_t t1 = esp_timer_get_time();
+  f.waitUs = (uint32_t)(t1 - t0);
 
   if (s_nativeJpeg) {
-    s_fb = fb;
-    *out = fb->buf;
-    *len = fb->len;
+    f.fb = fb;
+    f.data = fb->buf;
+    f.len = fb->len;
     return true;
   }
 
   uint8_t* jpg = nullptr;
-  size_t jpgLen = 0;
-  const bool ok = frame2jpg(fb, (uint8_t)s_quality, &jpg, &jpgLen);
+  size_t n = 0;
+  const bool ok = frame2jpg(fb, (uint8_t)s_quality.load(), &jpg, &n);
   esp_camera_fb_return(fb);
+  f.encodeUs = (uint32_t)(esp_timer_get_time() - t1);
   if (!ok || !jpg) {
-    if (jpg) free(jpg);
+    free(jpg);
     return false;
   }
-  s_swJpeg = jpg;
-  *out = jpg;
-  *len = jpgLen;
+  f.sw = jpg;
+  f.data = jpg;
+  f.len = n;
   return true;
 }
 
-void release() {
-  if (s_fb) {
-    esp_camera_fb_return(s_fb);
-    s_fb = nullptr;
-  }
-  if (s_swJpeg) {
-    free(s_swJpeg);
-    s_swJpeg = nullptr;
-  }
+void release(Frame& f) {
+  if (f.fb) esp_camera_fb_return(f.fb);
+  free(f.sw);
+  f = Frame();
 }
 
 void tuneQuality(size_t lastLen) {
   if (s_nativeJpeg) return;
-  if (lastLen > JPEG_TARGET_BYTES && s_quality > JPEG_QUALITY_MIN) {
-    s_quality -= 5;
-  } else if (lastLen < JPEG_TARGET_BYTES / 2 && s_quality < JPEG_QUALITY_MAX) {
-    s_quality += 5;
-  }
-  if (s_quality < JPEG_QUALITY_MIN) s_quality = JPEG_QUALITY_MIN;
-  if (s_quality > JPEG_QUALITY_MAX) s_quality = JPEG_QUALITY_MAX;
+  int q = s_quality.load();
+  if (lastLen > JPEG_TARGET_BYTES) q -= 5;
+  else if (lastLen < JPEG_TARGET_BYTES / 2) q += 5;
+  s_quality.store(constrain(q, JPEG_QUALITY_MIN, JPEG_QUALITY_MAX));
 }
 
 }
