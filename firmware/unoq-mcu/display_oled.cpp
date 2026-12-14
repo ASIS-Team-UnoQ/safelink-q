@@ -48,7 +48,11 @@ void DisplayOled::render(const PanelStatus& st) {
     display.println(st.stop_zone);
   } else if (st.state == PanelState::UYARI) {
     display.print(F("WARN "));
-    display.println(StateMachine::warnName(st.warn));
+    display.print(StateMachine::warnName(st.warn));
+    if (st.warn_acked) {
+      display.print(F(" ACK"));
+    }
+    display.println();
   } else if (st.state == PanelState::ARMED) {
     display.println(F("Press START"));
   } else {
@@ -57,6 +61,10 @@ void DisplayOled::render(const PanelStatus& st) {
 
   if (st.link_lost && st.state != PanelState::STOP) {
     display.println(F("LINK LOST"));
+  }
+
+  if (st.buzzer_muted && st.state != PanelState::STOP) {
+    display.println(F("MUTE"));
   }
 
   display.display();

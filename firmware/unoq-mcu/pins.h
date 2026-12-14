@@ -6,14 +6,17 @@
 #define PIN_OLED_SDA 20
 #define PIN_OLED_SCL 21
 
+// Mushroom buttons (NO contact to GND, INPUT_PULLUP, LOW = pressed).
+// Only Z1 latches STOP; Z2/Z3 are panel function buttons.
 #define PIN_ESTOP_Z1 2
-#define PIN_ESTOP_Z2 3
-#define PIN_ESTOP_Z3 4
+#define PIN_BTN_ACK 3   // Z2 — silence buzzer for the current UYARI level
+#define PIN_BTN_MUTE 4  // Z3 — buzzer mute toggle (never silences STOP)
 
 #define PIN_KEY_RESET 5
 #define PIN_START 6
 
 #define PIN_RELAY 7
+// Active buzzer only (plain HIGH/LOW drive, no tone()).
 #define PIN_BUZZER 8
 
 #define PIN_RGB_R 9

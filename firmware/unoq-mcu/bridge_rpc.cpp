@@ -40,6 +40,7 @@ static String rpc_get_state() {
   return String(StateMachine::stateName(g_sm->state()));
 }
 
+// 0 = no STOP, 1 = Z1 e-stop. 2/3 are reserved (Z2/Z3 no longer latch STOP).
 static int rpc_get_stop_zone() {
   if (!g_sm) return 0;
   return static_cast<int>(g_sm->stopZone());

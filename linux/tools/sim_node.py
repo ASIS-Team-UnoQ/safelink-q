@@ -42,6 +42,26 @@ def make_jpeg(width: int = 320, height: int = 240) -> bytes:
     return data
 
 
+MAX_UDP_JPEG = 60000
+
+
+def fit_jpeg_for_udp(jpeg: bytes) -> bytes:
+    """Re-encode as QVGA (like the ESP camera) when the file exceeds one datagram."""
+    if len(jpeg) <= MAX_UDP_JPEG:
+        return jpeg
+    import cv2
+    import numpy as np
+
+    frame = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        raise SystemExit("cv2.imdecode failed")
+    frame = cv2.resize(frame, (320, 240), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+    if not ok:
+        raise SystemExit("cv2.imencode failed")
+    return buf.tobytes()
+
+
 def warn_listener(bind: str, port: int, stop: threading.Event) -> None:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -91,6 +111,7 @@ def main() -> int:
         if len(jpeg) < 2 or jpeg[0] != 0xFF or jpeg[1] != 0xD8:
             raise SystemExit(f"not a JPEG (missing FF D8): {path}")
         print(f"[sim] using file {path} ({len(jpeg)} bytes)", flush=True)
+        jpeg = fit_jpeg_for_udp(jpeg)
     else:
         jpeg = make_jpeg()
     print(f"[sim] JPEG size={len(jpeg)} bytes → {args.target_host}:{args.target_port}", flush=True)

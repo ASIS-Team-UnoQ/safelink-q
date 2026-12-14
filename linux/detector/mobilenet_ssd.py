@@ -25,11 +25,15 @@ class MobileNetSsdDetector:
         self,
         prototxt: str | Path = "models/MobileNetSSD_deploy.prototxt",
         caffemodel: str | Path = "models/MobileNetSSD_deploy.caffemodel",
-        conf_thresh: float = 0.4,
+        conf_thresh: float = 0.45,
+        nms_thresh: float = 0.4,
+        min_box_h_frac: float = 0.08,
     ) -> None:
         self.prototxt = Path(prototxt)
         self.caffemodel = Path(caffemodel)
         self.conf_thresh = conf_thresh
+        self.nms_thresh = nms_thresh
+        self.min_box_h_frac = min_box_h_frac
         self._net: Optional[object] = None
         self._warned = False
         self._load()
@@ -70,7 +74,10 @@ class MobileNetSsdDetector:
         )
         self._net.setInput(blob)
         detections = self._net.forward()
-        boxes: List[Box] = []
+
+        min_h = self.min_box_h_frac * h
+        rects: List[List[int]] = []
+        scores: List[float] = []
         for i in range(detections.shape[2]):
             conf = float(detections[0, 0, i, 2])
             if conf < self.conf_thresh:
@@ -79,6 +86,19 @@ class MobileNetSsdDetector:
             if class_id != PERSON_CLASS_ID:
                 continue
             box = detections[0, 0, i, 3:7] * np.array([w, h, w, h])
-            x1, y1, x2, y2 = box.astype(float)
-            boxes.append(Box(x1, y1, x2, y2))
+            x1, y1, x2, y2 = (float(v) for v in box)
+            x1, x2 = max(0.0, x1), min(float(w - 1), x2)
+            y1, y2 = max(0.0, y1), min(float(h - 1), y2)
+            if x2 <= x1 or (y2 - y1) < min_h:
+                continue
+            rects.append([int(x1), int(y1), int(x2 - x1), int(y2 - y1)])
+            scores.append(conf)
+
+        if not rects:
+            return []
+        keep = cv2.dnn.NMSBoxes(rects, scores, self.conf_thresh, self.nms_thresh)
+        boxes: List[Box] = []
+        for idx in np.array(keep).flatten():
+            x, y, bw, bh = rects[int(idx)]
+            boxes.append(Box(float(x), float(y), float(x + bw), float(y + bh)))
         return boxes

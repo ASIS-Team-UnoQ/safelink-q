@@ -22,7 +22,7 @@ class Box:
         return max(self.y1, self.y2)
 
 
-_SEVERITY = {"CLEAR": 0, "YELLOW": 1, "ORANGE": 2, "RED": 3}
+SEVERITY = {"CLEAR": 0, "YELLOW": 1, "ORANGE": 2, "RED": 3}
 
 
 def level_for_y_from_bottom(y_from_bottom_frac: float, bands: LaneBands) -> str:
@@ -47,7 +47,7 @@ def box_level(box: Box, frame_h: int, bands: LaneBands | None = None) -> str:
 def highest_level(levels: Iterable[str]) -> str:
     best = "CLEAR"
     for lv in levels:
-        if _SEVERITY.get(lv, 0) > _SEVERITY[best]:
+        if SEVERITY.get(lv, 0) > SEVERITY[best]:
             best = lv
     return best
 

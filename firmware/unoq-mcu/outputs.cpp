@@ -36,6 +36,12 @@ void Outputs::beepPattern(const PanelStatus& st) {
     digitalWrite(PIN_BUZZER, HIGH);
     return;
   }
+  if (st.buzzer_muted ||
+      (st.warn_acked && st.state == PanelState::UYARI)) {
+    digitalWrite(PIN_BUZZER, LOW);
+    beep_phase_ = false;
+    return;
+  }
   if (st.link_lost) {
     period = 200;
   } else if (st.state == PanelState::UYARI) {

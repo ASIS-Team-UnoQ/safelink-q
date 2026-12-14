@@ -35,8 +35,12 @@ def api_status():
     return jsonify(
         {
             "level": SHARED.get("level", "CLEAR"),
+            "raw_level": SHARED.get("raw_level", "CLEAR"),
             "link_lost": bool(SHARED.get("link_lost", True)),
             "has_frame": SHARED.get("jpeg") is not None,
+            "boxes": SHARED.get("boxes", []),
+            "frame_size": SHARED.get("frame_size", [320, 240]),
+            "lanes": SHARED.get("lanes", {}),
         }
     )
 

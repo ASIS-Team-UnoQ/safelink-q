@@ -16,6 +16,7 @@ from bridge_client import BridgeClient
 from config import get_config
 from detector.mobilenet_ssd import MobileNetSsdDetector
 from detector.stub import StubDetector
+from level_filter import LevelFilter
 from logger import EventLogger
 from shared_state import SHARED
 from udp_receiver import UdpReceiver
@@ -39,9 +40,13 @@ def decode_jpeg(data: bytes) -> Optional[np.ndarray]:
     return frame
 
 
-def build_detector(name: str):
-    if name == "mobilenet_ssd":
-        return MobileNetSsdDetector()
+def build_detector(cfg):
+    if cfg.detector == "mobilenet_ssd":
+        return MobileNetSsdDetector(
+            conf_thresh=cfg.detect_conf,
+            nms_thresh=cfg.detect_nms,
+            min_box_h_frac=cfg.detect_min_box_h_frac,
+        )
     return StubDetector(band="RED")
 
 
@@ -64,14 +69,21 @@ def main() -> int:
     rx = UdpReceiver(cfg.udp_rx_port)
     warn = WarnSender(cfg.esp_ip, cfg.udp_tx_port)
     bridge = BridgeClient(cfg.router_sock, enabled=cfg.bridge_enabled)
-    detector = build_detector(cfg.detector)
+    detector = build_detector(cfg)
+    level_filter = LevelFilter(cfg.level_raise_frames, cfg.level_clear_frames)
+    SHARED["lanes"] = {
+        "red_max": cfg.lanes.red_max,
+        "orange_max": cfg.lanes.orange_max,
+        "yellow_max": cfg.lanes.yellow_max,
+    }
 
     rx.start()
     log.info(
-        "listening UDP %s; WARN → %s:%s; detector=%s",
+        "listening UDP %s; WARN → %s:%s every %sms; detector=%s",
         cfg.udp_rx_port,
         cfg.esp_ip,
         cfg.udp_tx_port,
+        cfg.warn_keepalive_ms,
         cfg.detector,
     )
     events.log("system", "CLEAR", detail="terminal_start")
@@ -93,8 +105,12 @@ def main() -> int:
 
     last_level = "CLEAR"
     last_link_lost: Optional[bool] = None
+    last_jpeg: Optional[bytes] = None
+    next_warn_at = 0.0
+    next_bridge_at = 0.0
 
     while not stop.is_set():
+        now = time.monotonic()
         link_lost = rx.is_link_lost(cfg.link_lost_ms)
         SHARED["link_lost"] = link_lost
         if link_lost != last_link_lost:
@@ -108,13 +124,22 @@ def main() -> int:
         if jpeg:
             SHARED["jpeg"] = jpeg
 
-        level = "CLEAR"
-        if jpeg and not link_lost:
+        if link_lost:
+            level_filter.reset("CLEAR")
+            SHARED["boxes"] = []
+        elif jpeg is not None and jpeg is not last_jpeg:
+            # Count each camera frame once so hysteresis is in frames, not loop ticks.
+            last_jpeg = jpeg
             frame = decode_jpeg(jpeg)
             if frame is not None:
                 boxes = detector.detect(frame)
-                level = boxes_to_level(boxes, frame.shape[0], cfg.lanes)
+                raw = boxes_to_level(boxes, frame.shape[0], cfg.lanes)
+                level_filter.update(raw)
+                SHARED["boxes"] = [[b.x1, b.y1, b.x2, b.y2] for b in boxes]
+                SHARED["frame_size"] = [frame.shape[1], frame.shape[0]]
+                SHARED["raw_level"] = raw
 
+        level = level_filter.level
         SHARED["level"] = level
 
         if level != last_level:
@@ -123,8 +148,22 @@ def main() -> int:
             events.log("ai", level, detail="warn_change")
             log.info("warn → %s", level)
             last_level = level
+            next_warn_at = now + cfg.warn_keepalive_ms / 1000.0
+            next_bridge_at = now + cfg.bridge_sync_ms / 1000.0
 
-        time.sleep(0.05)
+        # Keepalive: the ESP treats WARN silence as LINK LOST, and a dropped
+        # WARN_CLEAR must not leave its alarm stuck.
+        if now >= next_warn_at:
+            warn.send_level(level, only_if_changed=False)
+            next_warn_at = now + cfg.warn_keepalive_ms / 1000.0
+
+        # The MCU resets its warn level on KEY RESET; re-sync so UYARI comes back.
+        if now >= next_bridge_at:
+            bridge.set_warn_level(level)
+            bridge.set_link_lost(link_lost)
+            next_bridge_at = now + cfg.bridge_sync_ms / 1000.0
+
+        time.sleep(0.02)
 
     rx.stop()
     warn.close()

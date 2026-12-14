@@ -24,14 +24,28 @@ inline void debugStatus(const PanelStatus& st, bool relay_on) {
   static uint8_t last_zone = 0;
   static bool last_link = false;
   static bool last_relay = false;
+  static bool last_mute = false;
+  static bool last_ack = false;
 
   if (have_last && st.state == last_state && st.warn == last_warn &&
       st.stop_zone == last_zone && st.link_lost == last_link &&
-      relay_on == last_relay) {
+      relay_on == last_relay && st.buzzer_muted == last_mute &&
+      st.warn_acked == last_ack) {
     return;
   }
 
+  if (have_last && st.warn_acked && !last_ack) {
+    Serial.print(F("[ack] warn="));
+    Serial.println(StateMachine::warnName(st.warn));
+  }
+  if (have_last && st.buzzer_muted != last_mute) {
+    Serial.print(F("[mute] buzzer="));
+    Serial.println(st.buzzer_muted ? 0 : 1);
+  }
+
   have_last = true;
+  last_mute = st.buzzer_muted;
+  last_ack = st.warn_acked;
   last_state = st.state;
   last_warn = st.warn;
   last_zone = st.stop_zone;
@@ -47,7 +61,11 @@ inline void debugStatus(const PanelStatus& st, bool relay_on) {
   Serial.print(F(" link="));
   Serial.print(st.link_lost ? 1 : 0);
   Serial.print(F(" relay="));
-  Serial.println(relay_on ? 1 : 0);
+  Serial.print(relay_on ? 1 : 0);
+  Serial.print(F(" mute="));
+  Serial.print(st.buzzer_muted ? 1 : 0);
+  Serial.print(F(" ack="));
+  Serial.println(st.warn_acked ? 1 : 0);
 }
 
 #else

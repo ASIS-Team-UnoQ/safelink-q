@@ -1,8 +1,10 @@
 /*
  * SafeLink Q — UNO Q MCU panel firmware (Role B)
  *
- * Smoke: OLED hello + any e-stop → relay OFF + STOP · Zone X
+ * Smoke: OLED hello + Z1 e-stop → relay OFF + STOP · Zone 1
  * Full:  ARMED → NORMAL → UYARI → STOP → KEY RESET → ARMED
+ * Z2 = ack (silence current UYARI level), Z3 = buzzer mute toggle.
+ * Neither Z2 nor Z3 cuts the relay or silences STOP.
  *
  * Libraries: Adafruit SSD1306, Adafruit GFX, Wire
  * Optional: Arduino_RouterBridge (UNO Q Linux RPC)
@@ -24,18 +26,18 @@ DisplayOled g_oled;
 Outputs g_out;
 BridgeRpc g_bridge;
 
-DebouncedInput g_estop1;
-DebouncedInput g_estop2;
-DebouncedInput g_estop3;
+DebouncedInput g_estop;
+DebouncedInput g_ack;
+DebouncedInput g_mute;
 DebouncedInput g_start;
 DebouncedInput g_key;
 
 void setup() {
   debugBegin();
 
-  g_estop1.begin(PIN_ESTOP_Z1);
-  g_estop2.begin(PIN_ESTOP_Z2);
-  g_estop3.begin(PIN_ESTOP_Z3);
+  g_estop.begin(PIN_ESTOP_Z1);
+  g_ack.begin(PIN_BTN_ACK);
+  g_mute.begin(PIN_BTN_MUTE);
   g_start.begin(PIN_START);
   g_key.begin(PIN_KEY_RESET);
 
@@ -54,13 +56,13 @@ void setup() {
 }
 
 void loop() {
-  g_estop1.update();
-  g_estop2.update();
-  g_estop3.update();
+  g_estop.update();
+  g_ack.update();
+  g_mute.update();
   g_start.update();
   g_key.update();
 
-  g_sm.update(g_estop1.pressed(), g_estop2.pressed(), g_estop3.pressed(),
+  g_sm.update(g_estop.pressed(), g_ack.pressed(), g_mute.pressed(),
               g_start.pressed(), g_key.pressed());
   g_bridge.poll();
 

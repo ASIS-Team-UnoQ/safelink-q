@@ -5,15 +5,12 @@ void StateMachine::begin() {
   status_.warn = WarnLevel::CLEAR;
   status_.stop_zone = 0;
   status_.link_lost = false;
+  status_.buzzer_muted = false;
+  status_.warn_acked = false;
   start_was_pressed_ = false;
   key_was_active_ = false;
-}
-
-uint8_t StateMachine::firstPressedZone(bool z1, bool z2, bool z3) const {
-  if (z1) return 1;
-  if (z2) return 2;
-  if (z3) return 3;
-  return 0;
+  ack_was_pressed_ = false;
+  mute_was_pressed_ = false;
 }
 
 bool StateMachine::relayShouldBeOn() const {
@@ -22,6 +19,10 @@ bool StateMachine::relayShouldBeOn() const {
 }
 
 void StateMachine::setWarnLevel(WarnLevel level) {
+  // Bridge resyncs the same level every second; only a real change re-arms ack.
+  if (level != status_.warn || level == WarnLevel::CLEAR) {
+    status_.warn_acked = false;
+  }
   status_.warn = level;
   if (status_.state == PanelState::STOP || status_.state == PanelState::ARMED) {
     return;
@@ -35,15 +36,32 @@ void StateMachine::setWarnLevel(WarnLevel level) {
 
 void StateMachine::setLinkLost(bool lost) { status_.link_lost = lost; }
 
-void StateMachine::update(bool estop1, bool estop2, bool estop3,
+void StateMachine::update(bool estop, bool ack_pressed, bool mute_pressed,
                           bool start_pressed, bool key_reset) {
-  const uint8_t zone = firstPressedZone(estop1, estop2, estop3);
+  const bool ack_edge = ack_pressed && !ack_was_pressed_;
+  const bool mute_edge = mute_pressed && !mute_was_pressed_;
+  ack_was_pressed_ = ack_pressed;
+  mute_was_pressed_ = mute_pressed;
 
-  // E-stop always wins — latch STOP, cut relay path
-  if (zone != 0) {
+  // Z1 e-stop always wins — latch STOP, cut relay path
+  if (estop) {
+    if (status_.state != PanelState::STOP) {
+      status_.buzzer_muted = false;
+      status_.warn_acked = false;
+    }
     status_.state = PanelState::STOP;
-    status_.stop_zone = zone;
+    status_.stop_zone = 1;
     return;
+  }
+
+  // STOP must stay audible: ack/mute are ignored until KEY RESET.
+  if (status_.state != PanelState::STOP) {
+    if (mute_edge) {
+      status_.buzzer_muted = !status_.buzzer_muted;
+    }
+    if (ack_edge && status_.state == PanelState::UYARI) {
+      status_.warn_acked = true;
+    }
   }
 
   if (status_.state == PanelState::STOP) {
@@ -52,6 +70,7 @@ void StateMachine::update(bool estop1, bool estop2, bool estop3,
       status_.state = PanelState::ARMED;
       status_.stop_zone = 0;
       status_.warn = WarnLevel::CLEAR;
+      status_.warn_acked = false;
     }
     key_was_active_ = key_reset;
     start_was_pressed_ = start_pressed;

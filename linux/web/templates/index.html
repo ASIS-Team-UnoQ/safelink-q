@@ -23,14 +23,27 @@
     .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
     .row { display: flex; flex-wrap: wrap; gap: 1rem; }
     .panel { flex: 1 1 280px; }
-    img.frame {
+    .frame-wrap {
+      position: relative;
       width: 100%;
-      max-width: 320px;
+      max-width: 640px;
       background: #000;
       border: 1px solid #444;
       min-height: 120px;
     }
+    .frame-wrap img, .frame-wrap canvas {
+      display: block;
+      width: 100%;
+    }
+    .frame-wrap canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      pointer-events: none;
+    }
     #status { font-family: ui-monospace, monospace; margin: 0.5rem 0 1rem; }
+    #lanes { font-family: ui-monospace, monospace; color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; }
     ul { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
     li { padding: 0.35rem 0; border-bottom: 1px solid #333; color: var(--muted); }
     li strong { color: var(--fg); }
@@ -42,7 +55,11 @@
   <div class="row">
     <div class="panel">
       <div id="status">…</div>
-      <img class="frame" id="frame" alt="latest frame" />
+      <div class="frame-wrap">
+        <img id="frame" alt="latest frame" />
+        <canvas id="overlay"></canvas>
+      </div>
+      <div id="lanes"></div>
     </div>
     <div class="panel">
       <h2 style="font-size:1rem;">Son olaylar</h2>
@@ -50,11 +67,52 @@
     </div>
   </div>
   <script>
+    const LANE_COLORS = { red_max: "#e53935", orange_max: "#fb8c00", yellow_max: "#fdd835" };
+    let lastStatus = null;
+
+    function drawOverlay() {
+      const img = document.getElementById("frame");
+      const cv = document.getElementById("overlay");
+      if (!lastStatus || !img.naturalWidth) return;
+      const [fw, fh] = lastStatus.frame_size || [img.naturalWidth, img.naturalHeight];
+      cv.width = fw;
+      cv.height = fh;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, fw, fh);
+      ctx.lineWidth = 2;
+      ctx.font = "11px monospace";
+
+      // AI lane bands: fraction of frame height measured from the bottom edge.
+      for (const [key, color] of Object.entries(LANE_COLORS)) {
+        const frac = (lastStatus.lanes || {})[key];
+        if (frac === undefined) continue;
+        const y = fh - frac * fh;
+        ctx.strokeStyle = color;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(fw, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.fillText(`${key}=${frac}`, 4, y - 3);
+      }
+
+      ctx.strokeStyle = "#00e5ff";
+      for (const [x1, y1, x2, y2] of lastStatus.boxes || []) {
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      }
+    }
+
     async function refresh() {
       try {
         const st = await fetch("/api/status").then(r => r.json());
+        lastStatus = st;
         document.getElementById("status").textContent =
-          `level=${st.level}  link_lost=${st.link_lost}  frame=${st.has_frame}`;
+          `level=${st.level}  raw=${st.raw_level}  link_lost=${st.link_lost}  boxes=${(st.boxes || []).length}`;
+        const l = st.lanes || {};
+        document.getElementById("lanes").textContent =
+          `LANE_RED_MAX=${l.red_max}  LANE_ORANGE_MAX=${l.orange_max}  LANE_YELLOW_MAX=${l.yellow_max}`;
         if (st.has_frame) {
           document.getElementById("frame").src = "/api/frame.jpg?t=" + Date.now();
         }
@@ -65,8 +123,9 @@
         ).join("");
       } catch (e) { /* ignore */ }
     }
+    document.getElementById("frame").addEventListener("load", drawOverlay);
     refresh();
-    setInterval(refresh, 1000);
+    setInterval(refresh, 500);
   </script>
 </body>
 </html>
