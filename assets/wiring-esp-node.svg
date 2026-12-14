@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="480" viewBox="0 0 880 480" fill="none" role="img" aria-label="ESP32-CAM düğümü — bağlantı şeması">
+<rect width="880" height="480" rx="20" fill="#0B1220"/>
+<text x="40" y="42" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start">ESP32-CAM düğümü — bağlantı şeması</text>
+<text x="40" y="66" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">AI Thinker ESP32-CAM + RHYX M21-45 (GC2145) · 5 V ≥ 2 A besleme</text>
+<rect x="40" y="90" width="220" height="324" rx="14" fill="#1A2332" stroke="#2A9D8F" stroke-width="2"/>
+<text x="60" y="114" fill="#2A9D8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">ESP32-CAM</text>
+<text x="60" y="134" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">config.h pinleri</text>
+<circle cx="260" cy="150" r="4" fill="#D62828"/>
+<text x="248" y="154" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GPIO 14</text>
+<line x1="260" y1="150" x2="500" y2="150" stroke="#D62828" stroke-width="2"/>
+<rect x="380" y="143" width="44" height="14" rx="3" fill="#1A2332" stroke="#D62828" stroke-width="2"/><text x="402" y="154" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="139" width="250" height="22" rx="6" fill="#1A2332" stroke="#D62828" stroke-width="1.5"/>
+<text x="510" y="154" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · R</text>
+<text x="742" y="154" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">LOW = yanar</text>
+<circle cx="260" cy="180" r="4" fill="#2A9D8F"/>
+<text x="248" y="184" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GPIO 2</text>
+<line x1="260" y1="180" x2="500" y2="180" stroke="#2A9D8F" stroke-width="2"/>
+<rect x="380" y="173" width="44" height="14" rx="3" fill="#1A2332" stroke="#2A9D8F" stroke-width="2"/><text x="402" y="184" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="169" width="250" height="22" rx="6" fill="#1A2332" stroke="#2A9D8F" stroke-width="1.5"/>
+<text x="510" y="184" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · G</text>
+<text x="742" y="184" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">yüklemede sök</text>
+<circle cx="260" cy="210" r="4" fill="#3A7BD5"/>
+<text x="248" y="214" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GPIO 15</text>
+<line x1="260" y1="210" x2="500" y2="210" stroke="#3A7BD5" stroke-width="2"/>
+<rect x="380" y="203" width="44" height="14" rx="3" fill="#1A2332" stroke="#3A7BD5" stroke-width="2"/><text x="402" y="214" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="199" width="250" height="22" rx="6" fill="#1A2332" stroke="#3A7BD5" stroke-width="1.5"/>
+<text x="510" y="214" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · B</text>
+<circle cx="260" cy="240" r="4" fill="#6B7C8F"/>
+<text x="248" y="244" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">3V3</text>
+<line x1="260" y1="240" x2="500" y2="240" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="229" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="244" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · ortak anot</text>
+<text x="742" y="244" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">uzun bacak · 5V değil</text>
+<circle cx="260" cy="270" r="4" fill="#E87B1A"/>
+<text x="248" y="274" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GPIO 13</text>
+<line x1="260" y1="270" x2="500" y2="270" stroke="#E87B1A" stroke-width="2"/>
+<rect x="500" y="259" width="250" height="22" rx="6" fill="#1A2332" stroke="#E87B1A" stroke-width="1.5"/>
+<text x="510" y="274" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Buzzer modülü · S</text>
+<text x="742" y="274" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">transistörlü pasif</text>
+<circle cx="260" cy="300" r="4" fill="#6B7C8F"/>
+<text x="248" y="304" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">3V3</text>
+<line x1="260" y1="300" x2="500" y2="300" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="289" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="304" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Buzzer modülü · VCC</text>
+<circle cx="260" cy="330" r="4" fill="#6B7C8F"/>
+<text x="248" y="334" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GND*</text>
+<line x1="260" y1="330" x2="500" y2="330" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="319" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="334" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Buzzer modülü · GND</text>
+<line x1="750" y1="330" x2="800" y2="330" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="360" r="4" fill="#6B7C8F"/>
+<text x="248" y="364" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">5V</text>
+<line x1="260" y1="360" x2="500" y2="360" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="349" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="364" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Besleme +</text>
+<text x="742" y="364" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">≥ 2 A</text>
+<circle cx="260" cy="390" r="4" fill="#6B7C8F"/>
+<text x="248" y="394" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">GND*</text>
+<line x1="260" y1="390" x2="500" y2="390" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="379" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="394" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Besleme −</text>
+<line x1="750" y1="390" x2="800" y2="390" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="800" y1="320" x2="800" y2="400" stroke="#6B7C8F" stroke-width="3"/>
+<text x="810" y="328" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start">GND</text>
+<text x="800" y="420" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">*GND = 5V pininin yanındaki GND</text>
+<text x="40" y="452" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">Boş bırakılan: GPIO 12 (boot strap), GPIO 4 (flaş LED), GPIO 16 (PSRAM). U0T altındaki “GND” bu kartta toprak değil.</text>
+</svg>

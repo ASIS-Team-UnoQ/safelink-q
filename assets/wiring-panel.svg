@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="630" viewBox="0 0 880 630" fill="none" role="img" aria-label="UNO Q panel — bağlantı şeması">
+<rect width="880" height="630" rx="20" fill="#0B1220"/>
+<text x="40" y="42" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start">UNO Q panel — bağlantı şeması</text>
+<text x="40" y="66" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">STM32 MCU header pinleri · 3.3 V mantık · girişler INPUT_PULLUP, LOW = basılı</text>
+<rect x="40" y="90" width="220" height="474" rx="14" fill="#1A2332" stroke="#2A9D8F" stroke-width="2"/>
+<text x="60" y="114" fill="#2A9D8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">Arduino UNO Q</text>
+<text x="60" y="134" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">MCU pinleri (pins.h)</text>
+<circle cx="260" cy="150" r="4" fill="#2A9D8F"/>
+<text x="248" y="154" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D20 SDA</text>
+<line x1="260" y1="150" x2="500" y2="150" stroke="#2A9D8F" stroke-width="2"/>
+<rect x="500" y="139" width="250" height="22" rx="6" fill="#1A2332" stroke="#2A9D8F" stroke-width="1.5"/>
+<text x="510" y="154" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">OLED SSD1306 · SDA</text>
+<text x="742" y="154" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">I2C 0x3C</text>
+<circle cx="260" cy="180" r="4" fill="#2A9D8F"/>
+<text x="248" y="184" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D21 SCL</text>
+<line x1="260" y1="180" x2="500" y2="180" stroke="#2A9D8F" stroke-width="2"/>
+<rect x="500" y="169" width="250" height="22" rx="6" fill="#1A2332" stroke="#2A9D8F" stroke-width="1.5"/>
+<text x="510" y="184" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">OLED SSD1306 · SCL</text>
+<circle cx="260" cy="210" r="4" fill="#6B7C8F"/>
+<text x="248" y="214" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">3V3</text>
+<line x1="260" y1="210" x2="500" y2="210" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="199" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="214" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">OLED · VCC / GND</text>
+<line x1="750" y1="210" x2="800" y2="210" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="240" r="4" fill="#D62828"/>
+<text x="248" y="244" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D2</text>
+<line x1="260" y1="240" x2="500" y2="240" stroke="#D62828" stroke-width="2"/>
+<rect x="500" y="229" width="250" height="22" rx="6" fill="#1A2332" stroke="#D62828" stroke-width="1.5"/>
+<text x="510" y="244" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Z1 mantar · ACİL STOP</text>
+<text x="742" y="244" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">NO</text>
+<line x1="750" y1="240" x2="800" y2="240" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="270" r="4" fill="#F5A623"/>
+<text x="248" y="274" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D3</text>
+<line x1="260" y1="270" x2="500" y2="270" stroke="#F5A623" stroke-width="2"/>
+<rect x="500" y="259" width="250" height="22" rx="6" fill="#1A2332" stroke="#F5A623" stroke-width="1.5"/>
+<text x="510" y="274" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Z2 mantar · ACK</text>
+<text x="742" y="274" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">NO</text>
+<line x1="750" y1="270" x2="800" y2="270" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="300" r="4" fill="#F5A623"/>
+<text x="248" y="304" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D4</text>
+<line x1="260" y1="300" x2="500" y2="300" stroke="#F5A623" stroke-width="2"/>
+<rect x="500" y="289" width="250" height="22" rx="6" fill="#1A2332" stroke="#F5A623" stroke-width="1.5"/>
+<text x="510" y="304" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Z3 mantar · MUTE</text>
+<text x="742" y="304" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">NO</text>
+<line x1="750" y1="300" x2="800" y2="300" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="330" r="4" fill="#E8EEF4"/>
+<text x="248" y="334" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D5</text>
+<line x1="260" y1="330" x2="500" y2="330" stroke="#E8EEF4" stroke-width="2"/>
+<rect x="500" y="319" width="250" height="22" rx="6" fill="#1A2332" stroke="#E8EEF4" stroke-width="1.5"/>
+<text x="510" y="334" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">KEY RESET kilit anahtarı</text>
+<line x1="750" y1="330" x2="800" y2="330" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="360" r="4" fill="#2A9D8F"/>
+<text x="248" y="364" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D6</text>
+<line x1="260" y1="360" x2="500" y2="360" stroke="#2A9D8F" stroke-width="2"/>
+<rect x="500" y="349" width="250" height="22" rx="6" fill="#1A2332" stroke="#2A9D8F" stroke-width="1.5"/>
+<text x="510" y="364" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">START buton (yeşil)</text>
+<text x="742" y="364" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">anlık</text>
+<line x1="750" y1="360" x2="800" y2="360" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="390" r="4" fill="#D62828"/>
+<text x="248" y="394" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D7</text>
+<line x1="260" y1="390" x2="500" y2="390" stroke="#D62828" stroke-width="2"/>
+<rect x="500" y="379" width="250" height="22" rx="6" fill="#1A2332" stroke="#D62828" stroke-width="1.5"/>
+<text x="510" y="394" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Röle kartı · IN1</text>
+<text x="742" y="394" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">active-LOW</text>
+<circle cx="260" cy="420" r="4" fill="#6B7C8F"/>
+<text x="248" y="424" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">5V</text>
+<line x1="260" y1="420" x2="500" y2="420" stroke="#6B7C8F" stroke-width="2"/>
+<rect x="500" y="409" width="250" height="22" rx="6" fill="#1A2332" stroke="#6B7C8F" stroke-width="1.5"/>
+<text x="510" y="424" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Röle kartı · VCC / GND</text>
+<line x1="750" y1="420" x2="800" y2="420" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="450" r="4" fill="#E87B1A"/>
+<text x="248" y="454" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D8</text>
+<line x1="260" y1="450" x2="500" y2="450" stroke="#E87B1A" stroke-width="2"/>
+<rect x="500" y="439" width="250" height="22" rx="6" fill="#1A2332" stroke="#E87B1A" stroke-width="1.5"/>
+<text x="510" y="454" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">Aktif buzzer · +</text>
+<text x="742" y="454" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">− → GND</text>
+<line x1="750" y1="450" x2="800" y2="450" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="260" cy="480" r="4" fill="#D62828"/>
+<text x="248" y="484" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D9</text>
+<line x1="260" y1="480" x2="500" y2="480" stroke="#D62828" stroke-width="2"/>
+<rect x="380" y="473" width="44" height="14" rx="3" fill="#1A2332" stroke="#D62828" stroke-width="2"/><text x="402" y="484" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="469" width="250" height="22" rx="6" fill="#1A2332" stroke="#D62828" stroke-width="1.5"/>
+<text x="510" y="484" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · R</text>
+<text x="742" y="484" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">ortak katot</text>
+<circle cx="260" cy="510" r="4" fill="#2A9D8F"/>
+<text x="248" y="514" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D10</text>
+<line x1="260" y1="510" x2="500" y2="510" stroke="#2A9D8F" stroke-width="2"/>
+<rect x="380" y="503" width="44" height="14" rx="3" fill="#1A2332" stroke="#2A9D8F" stroke-width="2"/><text x="402" y="514" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="499" width="250" height="22" rx="6" fill="#1A2332" stroke="#2A9D8F" stroke-width="1.5"/>
+<text x="510" y="514" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · G</text>
+<circle cx="260" cy="540" r="4" fill="#3A7BD5"/>
+<text x="248" y="544" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end">D11</text>
+<line x1="260" y1="540" x2="500" y2="540" stroke="#3A7BD5" stroke-width="2"/>
+<rect x="380" y="533" width="44" height="14" rx="3" fill="#1A2332" stroke="#3A7BD5" stroke-width="2"/><text x="402" y="544" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">330Ω</text>
+<rect x="500" y="529" width="250" height="22" rx="6" fill="#1A2332" stroke="#3A7BD5" stroke-width="1.5"/>
+<text x="510" y="544" fill="#E8EEF4" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">RGB LED · B</text>
+<text x="742" y="544" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">katot → GND</text>
+<line x1="750" y1="540" x2="800" y2="540" stroke="#6B7C8F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="800" y1="200" x2="800" y2="550" stroke="#6B7C8F" stroke-width="3"/>
+<text x="810" y="208" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start">GND</text>
+<text x="800" y="570" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end">Ortak GND: OLED, butonlar, röle, buzzer −, RGB katot</text>
+<text x="40" y="602" fill="#6B7C8F" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">Röle CH1 = makine enable: NORMAL/UYARI → ON, STOP → OFF. Röleyi yalnızca Z1 keser; Wi‑Fi uyarıları röleye dokunmaz.</text>
+</svg>

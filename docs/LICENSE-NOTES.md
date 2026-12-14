@@ -30,7 +30,6 @@ Bu dosya yasal MIT metninin **Türkçe özeti ve proje kapsamı**dır. Çelişki
 | Üretim hattına bağlama | Sertifikasız e-stop yerine kullanılmamalıdır |
 | Marka / isim | “SafeLink Q” / “ASIS-Team-UnoQ” adını MIT, ticari marka lisansı olarak vermez; yanıltıcı “resmi ürün / sertifikalı güvenlik” sunumu yapma |
 | Gizli bilgiler | `.env`, `wifi_secrets.h`, SSID/şifre, gerçek IP’ler **lisans kapsamında redistribüte edilecek içerik değildir** — commit etme, paylaşma |
-| Karşı tarafın klasörü | A↔B sahiplik kuralı (esp-node / unoq-mcu) ekip içi süreçtir; MIT bunu silmez ama team kuralına uy |
 
 ---
 
@@ -58,4 +57,4 @@ BOM ve kablo şemaları dokümantasyondur. Fiziksel parçalar (UNO Q, ESP32-CAM,
 
 **Kodu öğren, fork et, geliştir — ama SafeLink Q’yu sertifikalı fabrika e-stop’u sanma; sırları paylaşma; MIT bildirimini silme.**
 
-Sorular: takım içi süreç için `docs/TODO-B.md` · kapsam için `docs/scope.md`.
+Kapsam: [scope.md](scope.md).

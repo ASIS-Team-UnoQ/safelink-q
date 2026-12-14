@@ -18,7 +18,7 @@
 
 1. Panelden START → `NORMAL`.
 2. Gerçek veya sahte uyarı → OLED `UYARI` + (node’da alarm).
-3. Herhangi bir mantar → röle OFF + `STOP · Zone X`.
+3. Z1 mantar e-stop → röle OFF + `STOP · Zone 1` (Z2 ACK / Z3 MUTE yalnızca buzzer).
 4. Kilit RESET → START ile dönüş.
 5. Bu kapsam beyanı dokümanlarda görünür.
 

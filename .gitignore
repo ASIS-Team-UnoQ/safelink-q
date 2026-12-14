@@ -48,3 +48,4 @@ linux/debug_frames/
 *.jpg
 *.jpeg
 !docs/**/*.jpg
+!docs/**/*.jpeg
