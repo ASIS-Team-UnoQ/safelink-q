@@ -38,14 +38,22 @@
 
 // GPIO 12 is a boot strap pin, keep it free.
 #define PIN_BUZZER 13
-// One LED per colour: GPIO -> 330R -> long leg (+), short leg (-) -> GND.
-#define PIN_LED_RED 14
-#define PIN_LED_YELLOW 15
-#define PIN_LED_GREEN 2
+// 4-leg RGB LED, one 330R per colour leg.
+#define PIN_RGB_R 14
+#define PIN_RGB_G 2
+#define PIN_RGB_B 15
+// 1 = common anode: long leg -> 3V3 (not 5V), a colour lights when its pin is LOW.
+// 0 = common cathode: long leg -> GND, a colour lights when its pin is HIGH.
+#define RGB_COMMON_ANODE 1
 #define PIN_STATUS_LED 33
 
 // LEDC channels 0/1 belong to the camera clock, don't use them.
 #define LEDC_CH_BUZZER 4
+#define LEDC_CH_R 2
+#define LEDC_CH_G 3
+#define LEDC_CH_B 6
+#define LEDC_RGB_FREQ 5000
+#define LEDC_RGB_BITS 8
 
 #define BUZZER_FREQ_HZ 2700
 #define BUZZER_LINK_FREQ_HZ 1800

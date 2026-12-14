@@ -155,7 +155,7 @@ OLED VCC → 3.3V · Röle VCC → 5V · GND ortak.
 | Parça | Pin |
 |-------|-----|
 | Buzzer (transistor ile) | GPIO 13 |
-| RGB R / G / B | GPIO 14 / 15 / 2 |
+| RGB R / G / B (ortak anot, uzun bacak 3V3) | GPIO 14 / 2 / 15 |
 | FTDI TX → U0R, RX → U0T | — |
 | Güç | ESP **5V** + GND (adaptör) |
 

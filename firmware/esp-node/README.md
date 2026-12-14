@@ -44,13 +44,13 @@ Wi‑Fi WARN is **not** an e-stop. The node only shows and beeps. The relay is w
 
 ### Local alarm
 
-| State | LEDs | Buzzer |
+| State | RGB LED | Buzzer |
 |-------|---------|--------|
-| Booting | all three on | — |
-| LINK LOST (nobody joined the hotspot yet, or the UNO Q left) | yellow blinking | double chirp every 2 s |
+| Booting | white (checks all three legs) | — |
+| LINK LOST (nobody joined the hotspot yet, or the UNO Q left) | blinking blue | double chirp every 2 s |
 | `WARN_CLEAR` | green | silent |
 | `WARN_YELLOW` | yellow | slow beep (1×/s) |
-| `WARN_ORANGE` | yellow + red | fast beep (~3×/s) |
+| `WARN_ORANGE` | orange | fast beep (~3×/s) |
 | `WARN_RED` | red | continuous |
 
 On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking while nobody has.
@@ -64,11 +64,14 @@ On-board red LED (GPIO 33): solid when a device has joined the hotspot, blinking
 
 | Part | ESP32-CAM pin | Note |
 |------|---------------|------|
-| Buzzer (passive) | **GPIO 13** | Through an NPN transistor (BC547/2N2222, 1 kΩ base). A bare magnetic buzzer draws too much for a GPIO. |
-| Red LED | **GPIO 14** | GPIO → 330 Ω → long leg (+); short leg (−) → GND |
-| Yellow LED | **GPIO 15** | Same |
-| Green LED | **GPIO 2** | Same. GPIO 2 must be LOW/floating while flashing; the LED + resistor to GND is fine. |
-| GND | GND | Shared ground |
+| Buzzer (passive module) | **GPIO 13** | Module: S/I/O → GPIO 13, VCC → 3V3, GND → GND. A bare magnetic buzzer (no module) needs an NPN transistor (BC547/2N2222, 1 kΩ base). |
+| RGB long leg (common anode, +) | **3V3** | Not 5V: with 5V a colour can't fully turn off. |
+| RGB red | **GPIO 14** | Through 330 Ω. Lights when the pin is LOW. |
+| RGB green | **GPIO 2** | Through 330 Ω. GPIO 2 must be LOW/floating while flashing: if upload fails with a boot-mode error, unplug this jumper while uploading. |
+| RGB blue | **GPIO 15** | Through 330 Ω |
+| GND | **GND next to 5V** | Shared ground (buzzer). On our board the pin marked GND under U0T is **not** ground: nothing returns through it. |
+
+Common-cathode RGB instead (long leg → GND)? Set `RGB_COMMON_ANODE 0` in `config.h`.
 
 Left free on purpose: GPIO 12 (boot strap: must be LOW at boot), GPIO 4 (bright flash LED), GPIO 16 (PSRAM).
 
