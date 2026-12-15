@@ -227,8 +227,8 @@ safelink-q/
 
 | İsim | Rol |
 |------|-----|
-| **TODO: isim** | ESP32-CAM kamera düğümü (firmware, kamera, ağ, yerel alarm) |
-| **TODO: isim** | UNO Q panel + Linux (MCU firmware, AI, Bridge, web, dokümantasyon) |
+| **Asım** | ESP32-CAM kamera düğümü (firmware, kamera, ağ, yerel alarm) |
+| **İsmail** | UNO Q panel + Linux (MCU firmware, AI, Bridge, web, dokümantasyon) |
 
 ---
 
